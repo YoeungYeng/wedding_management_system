@@ -1,11 +1,52 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\GalleryController;
+use App\Http\Controllers\GiftController;
+use App\Http\Controllers\GuestController;
+use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\RsvpController;
+use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\WeddingController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+// Public Invitation Routes
+Route::get('/', [InvitationController::class, 'show'])->name('home');
+Route::get('/invitation/{slug?}', [InvitationController::class, 'show'])->name('invitation.show');
+Route::post('/invitation/{wedding?}/rsvp', [RsvpController::class, 'storePublic'])->name('rsvp.public.store');
 
+// Protected Admin Routes
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    // Wedding Information Settings
+    Route::get('/wedding', [WeddingController::class, 'edit'])->name('wedding.edit');
+    Route::put('/wedding/{wedding}', [WeddingController::class, 'update'])->name('wedding.update');
+
+    // Guests Management
+    Route::resource('guests', GuestController::class)->except(['create', 'show', 'edit']);
+    Route::patch('/guests/{guest}/status', [GuestController::class, 'updateStatus'])->name('guests.update-status');
+
+    // RSVPs Admin View
+    Route::get('/rsvps', [RsvpController::class, 'index'])->name('rsvps.index');
+
+    // Monetary Gifts
+    Route::resource('gifts', GiftController::class)->except(['create', 'show', 'edit']);
+
+    // Expenses
+    Route::resource('expenses', ExpenseController::class)->except(['create', 'show', 'edit']);
+
+    // Schedules
+    Route::resource('schedules', ScheduleController::class)->except(['create', 'show', 'edit']);
+
+    // Photo Gallery
+    Route::resource('gallery', GalleryController::class)->except(['create', 'show', 'edit']);
+    Route::patch('/gallery/{gallery}/toggle-approval', [GalleryController::class, 'toggleApproval'])->name('gallery.toggle-approval');
+
+    // Reports
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
 });
 
 require __DIR__.'/settings.php';

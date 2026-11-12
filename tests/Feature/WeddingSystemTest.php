@@ -1,0 +1,153 @@
+<?php
+
+use App\Models\Expense;
+use App\Models\Gift;
+use App\Models\Guest;
+use App\Models\Rsvp;
+use App\Models\User;
+use App\Models\Wedding;
+
+test('public visitors can view the digital wedding invitation without authentication', function () {
+    $wedding = Wedding::current();
+
+    $response = $this->get(route('home'));
+    $response->assertOk();
+
+    $responseInvitation = $this->get(route('invitation.show', ['slug' => $wedding->slug]));
+    $responseInvitation->assertOk();
+});
+
+test('unauthenticated visitors cannot access admin protected pages', function () {
+    $protectedRoutes = [
+        'dashboard',
+        'wedding.edit',
+        'guests.index',
+        'rsvps.index',
+        'gifts.index',
+        'expenses.index',
+        'schedules.index',
+        'gallery.index',
+        'reports.index',
+    ];
+
+    foreach ($protectedRoutes as $routeName) {
+        $response = $this->get(route($routeName));
+        $response->assertRedirect(route('login'));
+    }
+});
+
+test('admin can manage guests via CRUD', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $wedding = Wedding::current();
+
+    $this->actingAs($admin);
+
+    // Create Guest
+    $response = $this->post(route('guests.store'), [
+        'full_name' => 'John Doe',
+        'phone' => '012345678',
+        'relationship' => 'Friend',
+        'status' => 'pending',
+        'table_number' => 'Table 1',
+    ]);
+    $response->assertRedirect();
+
+    $guest = Guest::where('full_name', 'John Doe')->first();
+    expect($guest)->not->toBeNull()
+        ->and($guest->phone)->toBe('012345678')
+        ->and($guest->invitation_code)->not->toBeEmpty();
+
+    // Update Guest
+    $this->put(route('guests.update', $guest), [
+        'full_name' => 'John Doe Updated',
+        'phone' => '098765432',
+        'relationship' => 'VIP',
+        'status' => 'confirmed',
+        'table_number' => 'VIP-1',
+    ]);
+
+    $guest->refresh();
+    expect($guest->full_name)->toBe('John Doe Updated')
+        ->and($guest->status)->toBe('confirmed');
+
+    // Delete Guest
+    $this->delete(route('guests.destroy', $guest));
+    expect(Guest::find($guest->id))->toBeNull();
+});
+
+test('public visitor can submit RSVP and synchronize guest attendance status', function () {
+    $wedding = Wedding::current();
+
+    $guest = Guest::create([
+        'wedding_id' => $wedding->id,
+        'full_name' => 'Alice Smith',
+        'phone' => '011223344',
+        'relationship' => 'Friend',
+        'status' => 'pending',
+    ]);
+
+    // Guest submits RSVP confirmation
+    $response = $this->post(route('rsvp.public.store', ['wedding' => $wedding->id]), [
+        'full_name' => 'Alice Smith',
+        'phone' => '011223344',
+        'attendance_status' => 'confirmed',
+        'guest_count' => 2,
+        'wishes' => 'Congratulations!',
+    ]);
+
+    $response->assertRedirect();
+
+    $guest->refresh();
+    expect($guest->status)->toBe('confirmed');
+
+    $rsvp = Rsvp::where('guest_id', $guest->id)->first();
+    expect($rsvp)->not->toBeNull()
+        ->and($rsvp->attendance_status)->toBe('confirmed')
+        ->and($rsvp->guest_count)->toBe(2)
+        ->and($rsvp->wishes)->toBe('Congratulations!');
+});
+
+test('gifts and expenses calculate totals correctly by currency', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $wedding = Wedding::current();
+
+    $this->actingAs($admin);
+
+    // Record USD and KHR gifts
+    $this->post(route('gifts.store'), [
+        'donor_name' => 'Donor USD 1',
+        'amount' => 150.00,
+        'currency' => 'USD',
+        'received_at' => now()->format('Y-m-d H:i:s'),
+    ]);
+
+    $this->post(route('gifts.store'), [
+        'donor_name' => 'Donor KHR 1',
+        'amount' => 200000.00,
+        'currency' => 'KHR',
+        'received_at' => now()->format('Y-m-d H:i:s'),
+    ]);
+
+    // Record USD and KHR expenses
+    $this->post(route('expenses.store'), [
+        'category' => 'Venue & Catering',
+        'title' => 'Hall Rental Deposit',
+        'amount' => 100.00,
+        'currency' => 'USD',
+        'expense_date' => now()->format('Y-m-d'),
+    ]);
+
+    $this->post(route('expenses.store'), [
+        'category' => 'Decoration & Flowers',
+        'title' => 'Flower Bouquet',
+        'amount' => 50000.00,
+        'currency' => 'KHR',
+        'expense_date' => now()->format('Y-m-d'),
+    ]);
+
+    expect(Gift::where('wedding_id', $wedding->id)->where('currency', 'USD')->sum('amount'))->toBeGreaterThanOrEqual(150.00)
+        ->and(Gift::where('wedding_id', $wedding->id)->where('currency', 'KHR')->sum('amount'))->toBeGreaterThanOrEqual(200000.00)
+        ->and(Expense::where('wedding_id', $wedding->id)->where('currency', 'USD')->sum('amount'))->toBeGreaterThanOrEqual(100.00)
+        ->and(Expense::where('wedding_id', $wedding->id)->where('currency', 'KHR')->sum('amount'))->toBeGreaterThanOrEqual(50000.00);
+});
+

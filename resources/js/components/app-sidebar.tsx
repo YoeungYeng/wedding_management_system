@@ -1,5 +1,16 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import {
+    Calendar,
+    ExternalLink,
+    FileText,
+    Gift,
+    Heart,
+    Image as ImageIcon,
+    LayoutGrid,
+    MailCheck,
+    ReceiptText,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -13,27 +24,61 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {
         title: 'Dashboard',
-        href: dashboard(),
+        href: '/dashboard',
         icon: LayoutGrid,
+    },
+    {
+        title: 'Wedding Details',
+        href: '/wedding',
+        icon: Heart,
+    },
+    {
+        title: 'Guests Management',
+        href: '/guests',
+        icon: Users,
+    },
+    {
+        title: 'RSVP Responses',
+        href: '/rsvps',
+        icon: MailCheck,
+    },
+    {
+        title: 'Monetary Gifts',
+        href: '/gifts',
+        icon: Gift,
+    },
+    {
+        title: 'Expenses',
+        href: '/expenses',
+        icon: ReceiptText,
+    },
+    {
+        title: 'Schedules',
+        href: '/schedules',
+        icon: Calendar,
+    },
+    {
+        title: 'Photo Gallery',
+        href: '/gallery',
+        icon: ImageIcon,
+    },
+    {
+        title: 'Summary Reports',
+        href: '/reports',
+        icon: FileText,
     },
 ];
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
+        title: 'View Public Invitation',
+        href: '/',
+        icon: ExternalLink,
     },
 ];
 
@@ -44,7 +89,7 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
+                            <Link href="/dashboard" prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>

@@ -1,0 +1,492 @@
+import { Head, router, useForm } from '@inertiajs/react';
+import { Filter, Gift as GiftIcon, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import type { Gift, Wedding } from '@/types';
+
+interface GiftsIndexProps {
+    wedding: Wedding;
+    gifts: {
+        data: Gift[];
+        links: Array<{ url: string | null; label: string; active: boolean }>;
+        current_page: number;
+        last_page: number;
+        total: number;
+    };
+    totals: {
+        usd: number;
+        khr: number;
+        count: number;
+    };
+    guests: Array<{ id: number; full_name: string }>;
+    filters: {
+        search?: string;
+        currency?: string;
+    };
+}
+
+export default function GiftsIndex({ wedding, gifts, totals, guests, filters }: GiftsIndexProps) {
+    const [search, setSearch] = useState(filters.search || '');
+    const [selectedCurrency, setSelectedCurrency] = useState(filters.currency || 'all');
+
+    // Dialog state
+    const [isAddOpen, setIsAddOpen] = useState(false);
+    const [editingGift, setEditingGift] = useState<Gift | null>(null);
+    const [deletingGift, setDeletingGift] = useState<Gift | null>(null);
+
+    const { data, setData, post, put, processing, errors, reset } = useForm({
+        guest_id: '' as string | number,
+        donor_name: '',
+        amount: '',
+        currency: 'USD' as 'USD' | 'KHR',
+        received_at: new Date().toISOString().slice(0, 16),
+        notes: '',
+    });
+
+    const handleSearchSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        applyFilters(search, selectedCurrency);
+    };
+
+    const applyFilters = (s: string, curr: string) => {
+        router.get(
+            '/gifts',
+            {
+                search: s || undefined,
+                currency: curr !== 'all' ? curr : undefined,
+            },
+            { preserveState: true }
+        );
+    };
+
+    const openAddDialog = () => {
+        reset();
+        setEditingGift(null);
+        setData('received_at', new Date().toISOString().slice(0, 16));
+        setIsAddOpen(true);
+    };
+
+    const openEditDialog = (gift: Gift) => {
+        setEditingGift(gift);
+        setData({
+            guest_id: gift.guest_id || '',
+            donor_name: gift.donor_name || '',
+            amount: String(gift.amount),
+            currency: gift.currency,
+            received_at: new Date(gift.received_at).toISOString().slice(0, 16),
+            notes: gift.notes || '',
+        });
+        setIsAddOpen(true);
+    };
+
+    const handleFormSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (editingGift) {
+            put(`/gifts/${editingGift.id}`, {
+                onSuccess: () => {
+                    setIsAddOpen(false);
+                    setEditingGift(null);
+                    reset();
+                    toast.success('Gift record updated');
+                },
+            });
+        } else {
+            post('/gifts', {
+                onSuccess: () => {
+                    setIsAddOpen(false);
+                    reset();
+                    toast.success('Monetary gift recorded');
+                },
+            });
+        }
+    };
+
+    const handleDelete = () => {
+        if (!deletingGift) return;
+        router.delete(`/gifts/${deletingGift.id}`, {
+            onSuccess: () => {
+                setDeletingGift(null);
+                toast.success('Gift removed');
+            },
+        });
+    };
+
+    const formatUsd = (num: number) =>
+        new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num);
+
+    const formatKhr = (num: number) =>
+        new Intl.NumberFormat('km-KH', { maximumFractionDigits: 0 }).format(num) + ' ៛';
+
+    return (
+        <>
+            <Head title="Monetary Gifts Tracking" />
+
+            <div className="flex flex-col gap-6 p-4 md:p-6">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                    <div>
+                        <h1 className="text-2xl font-bold tracking-tight">Monetary Gifts Ledger (FR-06)</h1>
+                        <p className="text-sm text-muted-foreground">
+                            Record and track wedding gift contributions with dual currency support (USD &amp; KHR).
+                        </p>
+                    </div>
+                    <Button onClick={openAddDialog}>
+                        <Plus className="mr-1.5 size-4" />
+                        Record Monetary Gift
+                    </Button>
+                </div>
+
+                {/* Totals Summary Cards */}
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <Card className="border-emerald-200 dark:border-emerald-950">
+                        <CardHeader className="pb-2">
+                            <CardTitle className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                                Total Gifts in USD ($)
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+                                {formatUsd(totals.usd)}
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    <Card className="border-emerald-200 dark:border-emerald-950">
+                        <CardHeader className="pb-2">
+                            <CardTitle className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                                Total Gifts in KHR (៛)
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+                                {formatKhr(totals.khr)}
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader className="pb-2">
+                            <CardTitle className="text-sm font-medium">Total Gift Envelopes</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">{totals.count}</div>
+                            <p className="text-xs text-muted-foreground">Recorded contributions</p>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                {/* Filter and Search Bar */}
+                <Card>
+                    <CardContent className="p-4">
+                        <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3 sm:flex-row">
+                            <div className="relative flex-1">
+                                <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+                                <Input
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    placeholder="Search by donor name..."
+                                    className="pl-9"
+                                />
+                            </div>
+
+                            <Select
+                                value={selectedCurrency}
+                                onValueChange={(val) => {
+                                    setSelectedCurrency(val);
+                                    applyFilters(search, val);
+                                }}
+                            >
+                                <SelectTrigger className="w-full sm:w-36">
+                                    <Filter className="mr-1.5 size-3.5 text-muted-foreground" />
+                                    <SelectValue placeholder="Currency" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">All Currencies</SelectItem>
+                                    <SelectItem value="USD">USD ($)</SelectItem>
+                                    <SelectItem value="KHR">KHR (៛)</SelectItem>
+                                </SelectContent>
+                            </Select>
+
+                            <Button type="submit" variant="secondary">
+                                Search
+                            </Button>
+                        </form>
+                    </CardContent>
+                </Card>
+
+                {/* Gifts Table */}
+                <Card>
+                    <CardHeader className="py-4">
+                        <CardTitle className="text-base font-semibold">
+                            Gifts Ledger ({gifts.total} Entries)
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-0 overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                            <thead className="bg-muted/50 text-xs uppercase text-muted-foreground border-y">
+                                <tr>
+                                    <th className="px-4 py-3 font-medium">Donor / Guest Name</th>
+                                    <th className="px-4 py-3 font-medium">Amount &amp; Currency</th>
+                                    <th className="px-4 py-3 font-medium">Date Received</th>
+                                    <th className="px-4 py-3 font-medium">Notes / Channel</th>
+                                    <th className="px-4 py-3 font-medium text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y">
+                                {gifts.data.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={5} className="p-8 text-center text-muted-foreground">
+                                            No gifts recorded yet.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    gifts.data.map((gift) => (
+                                        <tr key={gift.id} className="hover:bg-muted/30">
+                                            <td className="px-4 py-3.5">
+                                                <div className="font-medium">
+                                                    {gift.guest ? gift.guest.full_name : gift.donor_name}
+                                                </div>
+                                                {gift.guest && (
+                                                    <div className="text-xs text-muted-foreground">
+                                                        Linked Guest • {gift.guest.relationship || 'Guest'}
+                                                    </div>
+                                                )}
+                                            </td>
+                                            <td className="px-4 py-3.5 font-bold text-emerald-700 dark:text-emerald-400">
+                                                {gift.currency === 'USD'
+                                                    ? formatUsd(Number(gift.amount))
+                                                    : formatKhr(Number(gift.amount))}
+                                            </td>
+                                            <td className="px-4 py-3.5 text-xs text-muted-foreground">
+                                                {new Date(gift.received_at).toLocaleString('km-KH', {
+                                                    dateStyle: 'medium',
+                                                    timeStyle: 'short',
+                                                })}
+                                            </td>
+                                            <td className="px-4 py-3.5 text-xs text-muted-foreground">
+                                                {gift.notes || '—'}
+                                            </td>
+                                            <td className="px-4 py-3.5 text-right">
+                                                <div className="flex justify-end gap-1">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="size-8"
+                                                        onClick={() => openEditDialog(gift)}
+                                                    >
+                                                        <Pencil className="size-3.5" />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="size-8 text-destructive hover:text-destructive"
+                                                        onClick={() => setDeletingGift(gift)}
+                                                    >
+                                                        <Trash2 className="size-3.5" />
+                                                    </Button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </CardContent>
+                </Card>
+
+                {/* Pagination */}
+                {gifts.last_page > 1 && (
+                    <div className="flex justify-center gap-1">
+                        {gifts.links.map((link, i) => (
+                            <Button
+                                key={i}
+                                variant={link.active ? 'default' : 'outline'}
+                                size="sm"
+                                disabled={!link.url}
+                                onClick={() => link.url && router.visit(link.url)}
+                                dangerouslySetInnerHTML={{ __html: link.label }}
+                            />
+                        ))}
+                    </div>
+                )}
+            </div>
+
+            {/* Add / Edit Gift Dialog */}
+            <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>
+                            {editingGift ? 'Edit Monetary Gift' : 'Record Monetary Gift'}
+                        </DialogTitle>
+                        <DialogDescription>
+                            Enter contribution amount in USD ($) or Cambodian Riel (៛).
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <form onSubmit={handleFormSubmit} className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="guest_id">Link to Invited Guest (Optional)</Label>
+                            <Select
+                                value={String(data.guest_id || '')}
+                                onValueChange={(val) => setData('guest_id', val ? Number(val) : '')}
+                            >
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select from guest list..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="none">-- Not linked to guest list --</SelectItem>
+                                    {guests.map((g) => (
+                                        <SelectItem key={g.id} value={String(g.id)}>
+                                            {g.full_name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        {(!data.guest_id || data.guest_id === 'none') && (
+                            <div className="space-y-2">
+                                <Label htmlFor="donor_name">
+                                    Donor Name (ឈ្មោះអ្នកចងដៃ) <span className="text-rose-500">*</span>
+                                </Label>
+                                <Input
+                                    id="donor_name"
+                                    value={data.donor_name}
+                                    onChange={(e) => setData('donor_name', e.target.value)}
+                                    placeholder="e.g. លោក អ៊ុំ សុវណ្ណ"
+                                    required={!data.guest_id || data.guest_id === 'none'}
+                                />
+                                {errors.donor_name && (
+                                    <p className="text-xs text-destructive">{errors.donor_name}</p>
+                                )}
+                            </div>
+                        )}
+
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="space-y-2">
+                                <Label htmlFor="amount">
+                                    Amount (ចំនួនទឹកប្រាក់) <span className="text-rose-500">*</span>
+                                </Label>
+                                <Input
+                                    id="amount"
+                                    type="number"
+                                    step="0.01"
+                                    min="0.01"
+                                    value={data.amount}
+                                    onChange={(e) => setData('amount', e.target.value)}
+                                    placeholder="e.g. 100 or 400000"
+                                    required
+                                />
+                                {errors.amount && (
+                                    <p className="text-xs text-destructive">{errors.amount}</p>
+                                )}
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="currency">Currency</Label>
+                                <Select
+                                    value={data.currency}
+                                    onValueChange={(val: 'USD' | 'KHR') => setData('currency', val)}
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="USD">USD ($ - ដុល្លារ)</SelectItem>
+                                        <SelectItem value="KHR">KHR (៛ - រៀល)</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="received_at">Date &amp; Time Received</Label>
+                            <Input
+                                id="received_at"
+                                type="datetime-local"
+                                value={data.received_at}
+                                onChange={(e) => setData('received_at', e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="notes">Notes / Reception Desk Remarks</Label>
+                            <Input
+                                id="notes"
+                                value={data.notes}
+                                onChange={(e) => setData('notes', e.target.value)}
+                                placeholder="Envelope note, ABA transaction or Cashier"
+                            />
+                        </div>
+
+                        <DialogFooter className="pt-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setIsAddOpen(false)}
+                            >
+                                Cancel
+                            </Button>
+                            <Button type="submit" disabled={processing}>
+                                {editingGift ? 'Update Gift' : 'Record Gift'}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            {/* Delete Confirmation */}
+            <Dialog open={!!deletingGift} onOpenChange={() => setDeletingGift(null)}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Remove Gift Entry</DialogTitle>
+                        <DialogDescription>
+                            Are you sure you want to remove this gift record?
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setDeletingGift(null)}>
+                            Cancel
+                        </Button>
+                        <Button variant="destructive" onClick={handleDelete}>
+                            Confirm Delete
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </>
+    );
+}
+
+GiftsIndex.layout = {
+    breadcrumbs: [
+        {
+            title: 'Dashboard',
+            href: '/dashboard',
+        },
+        {
+            title: 'Monetary Gifts',
+            href: '/gifts',
+        },
+    ],
+};
+

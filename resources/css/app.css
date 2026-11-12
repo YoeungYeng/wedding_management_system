@@ -142,6 +142,7 @@
     }
 
     body {
-        @apply bg-background text-foreground;
+        @apply bg-background text-foreground text-base leading-relaxed antialiased;
+        font-family: var(--font-sans);
     }
 }

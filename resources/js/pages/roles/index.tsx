@@ -416,7 +416,7 @@ export default function RolesIndex({ roles, permissionsByModule, users }: RolesI
                                                 </p>
                                                 <div className="pt-1 flex items-center gap-2">
                                                     <span
-                                                        className={`text-[11px] font-mono ${
+                                                        className={`text-xs font-mono font-medium ${
                                                             isSelected
                                                                 ? 'text-slate-300'
                                                                 : 'text-muted-foreground'

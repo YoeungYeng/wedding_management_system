@@ -56,28 +56,28 @@ export function StatCard({
         <Card className={`transition shadow-2xs hover:shadow-sm ${borderColors}`}>
             <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
                 <div>
-                    <CardTitle className={`text-sm font-semibold ${titleColors}`}>
+                    <CardTitle className={`text-base font-bold ${titleColors}`}>
                         {title}
                     </CardTitle>
                     {subtitle && (
-                        <p className="text-xs text-muted-foreground pt-0.5">
+                        <p className="text-xs sm:text-sm text-muted-foreground pt-0.5 leading-relaxed">
                             {subtitle}
                         </p>
                     )}
                 </div>
 
                 {Icon && (
-                    <div className={`rounded-xl p-2 shrink-0 ${iconBg}`}>
-                        <Icon className="size-4" />
+                    <div className={`rounded-xl p-2.5 shrink-0 ${iconBg}`}>
+                        <Icon className="size-5" />
                     </div>
                 )}
             </CardHeader>
 
-            <CardContent className="space-y-1.5">
+            <CardContent className="space-y-2">
                 {isDualCurrency ? (
-                    <div className="space-y-1">
-                        <div className="flex items-baseline justify-between border-b border-border/50 pb-1">
-                            <span className="text-xs text-muted-foreground">USD ($):</span>
+                    <div className="space-y-1.5">
+                        <div className="flex items-baseline justify-between border-b border-border/50 pb-1.5">
+                            <span className="text-xs sm:text-sm text-muted-foreground font-medium">USD ($):</span>
                             <CurrencyDisplay
                                 amount={usdAmount}
                                 currency="USD"
@@ -87,7 +87,7 @@ export function StatCard({
                             />
                         </div>
                         <div className="flex items-baseline justify-between pt-0.5">
-                            <span className="text-xs text-muted-foreground">KHR (៛):</span>
+                            <span className="text-xs sm:text-sm text-muted-foreground font-medium">KHR (៛):</span>
                             <CurrencyDisplay
                                 amount={khrAmount}
                                 currency="KHR"
@@ -118,13 +118,13 @@ export function StatCard({
                         />
                     </div>
                 ) : (
-                    <div className="text-2xl font-bold font-mono tracking-tight text-foreground">
+                    <div className="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-foreground">
                         {value}
                     </div>
                 )}
 
                 {description && (
-                    <p className="text-xs text-muted-foreground pt-1">
+                    <p className="text-xs sm:text-sm text-muted-foreground pt-1 leading-relaxed">
                         {description}
                     </p>
                 )}

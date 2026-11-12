@@ -43,11 +43,17 @@ class Gift extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Wedding, $this>
+     */
     public function wedding(): BelongsTo
     {
         return $this->belongsTo(Wedding::class);
     }
 
+    /**
+     * @return BelongsTo<Guest, $this>
+     */
     public function guest(): BelongsTo
     {
         return $this->belongsTo(Guest::class);
@@ -58,6 +64,6 @@ class Gift extends Model
      */
     public function getResolvedDonorNameAttribute(): string
     {
-        return $this->guest?->full_name ?? $this->donor_name ?? 'Anonymous';
+        return $this->guest instanceof Guest ? $this->guest->full_name : ($this->donor_name ?? 'Anonymous');
     }
 }

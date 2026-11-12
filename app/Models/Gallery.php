@@ -39,6 +39,9 @@ class Gallery extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Wedding, $this>
+     */
     public function wedding(): BelongsTo
     {
         return $this->belongsTo(Wedding::class);

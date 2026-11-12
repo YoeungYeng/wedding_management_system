@@ -87,3 +87,30 @@ export interface GalleryItem {
     created_at?: string;
 }
 
+export interface Permission {
+    id: number;
+    name: string;
+    label: string;
+    module: string;
+}
+
+export interface Role {
+    id: number;
+    name: string;
+    label: string;
+    description: string | null;
+    is_system: boolean;
+    permissions: Permission[];
+    users_count?: number;
+}
+
+export interface RoleUser {
+    id: number;
+    name: string;
+    email: string;
+    role: string;
+    role_id: number | null;
+    role_label: string;
+}
+
+

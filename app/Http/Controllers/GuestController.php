@@ -65,6 +65,7 @@ class GuestController extends Controller
     {
         $wedding = Wedding::current();
 
+        /** @var Guest $guest */
         $guest = $wedding->guests()->create($request->validated());
 
         if (in_array($guest->status, ['confirmed', 'declined'], true)) {

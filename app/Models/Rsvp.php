@@ -51,6 +51,9 @@ class Rsvp extends Model
         });
     }
 
+    /**
+     * @return BelongsTo<Guest, $this>
+     */
     public function guest(): BelongsTo
     {
         return $this->belongsTo(Guest::class);

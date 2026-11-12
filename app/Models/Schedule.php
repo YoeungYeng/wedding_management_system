@@ -35,6 +35,9 @@ class Schedule extends Model
     /** @use HasFactory<ScheduleFactory> */
     use HasFactory;
 
+    /**
+     * @return BelongsTo<Wedding, $this>
+     */
     public function wedding(): BelongsTo
     {
         return $this->belongsTo(Wedding::class);

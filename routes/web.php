@@ -7,6 +7,7 @@ use App\Http\Controllers\GiftController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\RsvpController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\WeddingController;
@@ -18,7 +19,7 @@ Route::get('/invitation/{slug?}', [InvitationController::class, 'show'])->name('
 Route::post('/invitation/{wedding?}/rsvp', [RsvpController::class, 'storePublic'])->name('rsvp.public.store');
 
 // Protected Admin Routes
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     // Wedding Information Settings
@@ -47,6 +48,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Reports
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+
+    // Dynamic Roles & Permissions Management
+    Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
+    Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
+    Route::put('/roles/{role}/permissions', [RoleController::class, 'updatePermissions'])->name('roles.update-permissions');
+    Route::patch('/users/{user}/role', [RoleController::class, 'updateUserRole'])->name('users.update-role');
+    Route::delete('/roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
 });
 
 require __DIR__.'/settings.php';

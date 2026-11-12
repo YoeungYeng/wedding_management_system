@@ -49,16 +49,25 @@ class Guest extends Model
         });
     }
 
+    /**
+     * @return BelongsTo<Wedding, $this>
+     */
     public function wedding(): BelongsTo
     {
         return $this->belongsTo(Wedding::class);
     }
 
+    /**
+     * @return HasOne<Rsvp, $this>
+     */
     public function rsvp(): HasOne
     {
         return $this->hasOne(Rsvp::class)->latestOfMany();
     }
 
+    /**
+     * @return HasMany<Gift, $this>
+     */
     public function gifts(): HasMany
     {
         return $this->hasMany(Gift::class);

@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
     Calendar,
     ExternalLink,
@@ -9,6 +9,7 @@ import {
     LayoutGrid,
     MailCheck,
     ReceiptText,
+    ShieldCheck,
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -26,7 +27,11 @@ import {
 } from '@/components/ui/sidebar';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
+interface ExtendedNavItem extends NavItem {
+    permission?: string;
+}
+
+const mainNavItems: ExtendedNavItem[] = [
     {
         title: 'Dashboard',
         href: '/dashboard',
@@ -36,41 +41,55 @@ const mainNavItems: NavItem[] = [
         title: 'Wedding Details',
         href: '/wedding',
         icon: Heart,
+        permission: 'wedding.manage',
     },
     {
         title: 'Guests Management',
         href: '/guests',
         icon: Users,
+        permission: 'guests.view',
     },
     {
         title: 'RSVP Responses',
         href: '/rsvps',
         icon: MailCheck,
+        permission: 'rsvps.view',
     },
     {
         title: 'Monetary Gifts',
         href: '/gifts',
         icon: Gift,
+        permission: 'gifts.view',
     },
     {
         title: 'Expenses',
         href: '/expenses',
         icon: ReceiptText,
+        permission: 'expenses.view',
     },
     {
         title: 'Schedules',
         href: '/schedules',
         icon: Calendar,
+        permission: 'schedules.manage',
     },
     {
         title: 'Photo Gallery',
         href: '/gallery',
         icon: ImageIcon,
+        permission: 'gallery.manage',
     },
     {
         title: 'Summary Reports',
         href: '/reports',
         icon: FileText,
+        permission: 'reports.view',
+    },
+    {
+        title: 'Roles & Permissions',
+        href: '/roles',
+        icon: ShieldCheck,
+        permission: 'roles.manage',
     },
 ];
 
@@ -83,6 +102,25 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
+    const { auth } = usePage<{
+        auth?: {
+            user?: { role?: string };
+            role?: string;
+            permissions?: string[];
+        };
+    }>().props;
+
+    const userRole = auth?.role || auth?.user?.role;
+    const isSuperAdmin = userRole === 'admin';
+    const permissions = auth?.permissions || [];
+
+    const filteredNavItems = mainNavItems.filter((item) => {
+        if (!item.permission || isSuperAdmin) {
+            return true;
+        }
+        return permissions.includes(item.permission);
+    });
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -98,7 +136,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={filteredNavItems} />
             </SidebarContent>
 
             <SidebarFooter>

@@ -45,6 +45,9 @@ class Expense extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Wedding, $this>
+     */
     public function wedding(): BelongsTo
     {
         return $this->belongsTo(Wedding::class);

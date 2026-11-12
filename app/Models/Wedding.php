@@ -71,36 +71,57 @@ class Wedding extends Model
         );
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<Guest, $this>
+     */
     public function guests(): HasMany
     {
         return $this->hasMany(Guest::class);
     }
 
+    /**
+     * @return HasMany<Gift, $this>
+     */
     public function gifts(): HasMany
     {
         return $this->hasMany(Gift::class);
     }
 
+    /**
+     * @return HasMany<Expense, $this>
+     */
     public function expenses(): HasMany
     {
         return $this->hasMany(Expense::class);
     }
 
+    /**
+     * @return HasMany<Schedule, $this>
+     */
     public function schedules(): HasMany
     {
         return $this->hasMany(Schedule::class)->orderBy('start_time');
     }
 
+    /**
+     * @return HasMany<Gallery, $this>
+     */
     public function galleries(): HasMany
     {
         return $this->hasMany(Gallery::class)->orderBy('sort_order');
     }
 
+    /**
+     * @return HasManyThrough<Rsvp, Guest, $this>
+     */
     public function rsvps(): HasManyThrough
     {
         return $this->hasManyThrough(Rsvp::class, Guest::class);

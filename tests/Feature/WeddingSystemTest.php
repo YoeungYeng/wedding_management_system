@@ -150,4 +150,3 @@ test('gifts and expenses calculate totals correctly by currency', function () {
         ->and(Expense::where('wedding_id', $wedding->id)->where('currency', 'USD')->sum('amount'))->toBeGreaterThanOrEqual(100.00)
         ->and(Expense::where('wedding_id', $wedding->id)->where('currency', 'KHR')->sum('amount'))->toBeGreaterThanOrEqual(50000.00);
 });
-

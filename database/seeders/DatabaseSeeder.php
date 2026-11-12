@@ -24,6 +24,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(RoleAndPermissionSeeder::class);
+
         // 1. Create Default Admin & Organizer
         $admin = User::firstOrCreate(
             ['email' => 'admin@wedding.com'],

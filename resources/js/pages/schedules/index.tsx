@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { EmptyState, PageHeader } from '@/components/wedding';
 import type { Schedule, Wedding } from '@/types';
 
 interface SchedulesIndexProps {
@@ -92,24 +93,33 @@ export default function SchedulesIndex({ wedding, schedules }: SchedulesIndexPro
             <Head title="Wedding Schedules & Timeline" />
 
             <div className="flex flex-col gap-6 p-4 md:p-6 max-w-5xl">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Wedding Timeline &amp; Schedules (FR-08)</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Organize wedding activities chronologically for the digital invitation and coordinators.
-                        </p>
-                    </div>
-                    <Button onClick={openAddDialog}>
-                        <Plus className="mr-1.5 size-4" />
-                        Add Activity
-                    </Button>
-                </div>
+                <PageHeader
+                    title="Wedding Timeline & Schedules (FR-08)"
+                    subtitle="Organize wedding activities chronologically for the digital invitation and coordinators."
+                    icon={Calendar}
+                    action={
+                        <Button onClick={openAddDialog}>
+                            <Plus className="mr-1.5 size-4" />
+                            Add Activity
+                        </Button>
+                    }
+                />
 
                 <div className="space-y-4">
                     {schedules.length === 0 ? (
                         <Card>
-                            <CardContent className="p-8 text-center text-muted-foreground">
-                                No schedule items created yet. Click "Add Activity" to start.
+                            <CardContent className="p-8">
+                                <EmptyState
+                                    icon={Calendar}
+                                    title="No schedule items created yet"
+                                    description="Organize your wedding day timeline from morning ceremonies to evening reception."
+                                    action={
+                                        <Button size="sm" onClick={openAddDialog}>
+                                            <Plus className="mr-1.5 size-4" />
+                                            Add Activity
+                                        </Button>
+                                    }
+                                />
                             </CardContent>
                         </Card>
                     ) : (

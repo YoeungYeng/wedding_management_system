@@ -121,4 +121,3 @@ class RoleAndPermissionSeeder extends Seeder
         User::where('role', 'organizer')->update(['role_id' => $organizerRole->id]);
     }
 }
-

@@ -21,6 +21,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { CurrencyDisplay, PageHeader, StatCard } from '@/components/wedding';
 import type { Gift, Wedding } from '@/types';
 
 interface GiftsIndexProps {
@@ -140,57 +141,38 @@ export default function GiftsIndex({ wedding, gifts, totals, guests, filters }: 
         <>
             <Head title="Monetary Gifts Tracking" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Monetary Gifts Ledger (FR-06)</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Record and track wedding gift contributions with dual currency support (USD &amp; KHR).
-                        </p>
-                    </div>
-                    <Button onClick={openAddDialog}>
-                        <Plus className="mr-1.5 size-4" />
-                        Record Monetary Gift
-                    </Button>
-                </div>
+            <div className="flex flex-col gap-6 p-4 md:p-6 max-w-7xl mx-auto">
+                <PageHeader
+                    title="Monetary Gifts Ledger (FR-06)"
+                    subtitle="Record and track wedding gift contributions with dual currency support (USD & KHR)."
+                    icon={GiftIcon}
+                    action={
+                        <Button onClick={openAddDialog}>
+                            <Plus className="mr-1.5 size-4" />
+                            Record Monetary Gift
+                        </Button>
+                    }
+                />
 
                 {/* Totals Summary Cards */}
                 <div className="grid gap-4 sm:grid-cols-3">
-                    <Card className="border-emerald-200 dark:border-emerald-950">
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
-                                Total Gifts in USD ($)
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
-                                {formatUsd(totals.usd)}
-                            </div>
-                        </CardContent>
-                    </Card>
+                    <StatCard
+                        title="Total Gifts in USD ($)"
+                        value={<CurrencyDisplay amount={totals.usd} currency="USD" size="xl" colored type="gift" />}
+                        variant="emerald"
+                    />
 
-                    <Card className="border-emerald-200 dark:border-emerald-950">
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
-                                Total Gifts in KHR (៛)
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
-                                {formatKhr(totals.khr)}
-                            </div>
-                        </CardContent>
-                    </Card>
+                    <StatCard
+                        title="Total Gifts in KHR (៛)"
+                        value={<CurrencyDisplay amount={totals.khr} currency="KHR" size="xl" colored type="gift" />}
+                        variant="emerald"
+                    />
 
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium">Total Gift Envelopes</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{totals.count}</div>
-                            <p className="text-xs text-muted-foreground">Recorded contributions</p>
-                        </CardContent>
-                    </Card>
+                    <StatCard
+                        title="Total Gift Envelopes"
+                        value={totals.count}
+                        description="Recorded contributions"
+                    />
                 </div>
 
                 {/* Filter and Search Bar */}

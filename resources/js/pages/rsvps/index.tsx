@@ -1,8 +1,8 @@
 import { Head, router } from '@inertiajs/react';
-import { CheckCircle2, MessageSquare, UserCheck, Users, XCircle } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { MessageSquare, UserCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { EmptyState, PageHeader, StatusBadge } from '@/components/wedding';
 import type { Rsvp, Wedding } from '@/types';
 
 interface RsvpsIndexProps {
@@ -22,12 +22,11 @@ export default function RsvpsIndex({ wedding, rsvps }: RsvpsIndexProps) {
             <Head title="RSVP Responses" />
 
             <div className="flex flex-col gap-6 p-4 md:p-6">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">RSVP Responses (FR-05)</h1>
-                    <p className="text-sm text-muted-foreground">
-                        Review attendance confirmations, attendee headcounts, and celebratory wishes sent by guests.
-                    </p>
-                </div>
+                <PageHeader
+                    title="RSVP Responses (FR-05)"
+                    subtitle="Review attendance confirmations, attendee headcounts, and celebratory wishes sent by guests."
+                    icon={UserCheck}
+                />
 
                 <Card>
                     <CardHeader className="py-4">
@@ -53,8 +52,12 @@ export default function RsvpsIndex({ wedding, rsvps }: RsvpsIndexProps) {
                             <tbody className="divide-y">
                                 {rsvps.data.length === 0 ? (
                                     <tr>
-                                        <td colSpan={6} className="p-8 text-center text-muted-foreground">
-                                            No RSVP responses submitted yet.
+                                        <td colSpan={6} className="p-8 text-center">
+                                            <EmptyState
+                                                icon={UserCheck}
+                                                title="No RSVP responses yet"
+                                                description="Responses submitted by guests via the digital invitation will appear here."
+                                            />
                                         </td>
                                     </tr>
                                 ) : (
@@ -67,16 +70,7 @@ export default function RsvpsIndex({ wedding, rsvps }: RsvpsIndexProps) {
                                                 {rsvp.guest?.phone || '—'}
                                             </td>
                                             <td className="px-4 py-3.5">
-                                                <Badge
-                                                    variant={
-                                                        rsvp.attendance_status === 'confirmed'
-                                                            ? 'default'
-                                                            : 'destructive'
-                                                    }
-                                                    className="capitalize"
-                                                >
-                                                    {rsvp.attendance_status}
-                                                </Badge>
+                                                <StatusBadge status={rsvp.attendance_status} />
                                             </td>
                                             <td className="px-4 py-3.5 font-semibold">
                                                 {rsvp.attendance_status === 'confirmed'

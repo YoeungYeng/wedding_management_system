@@ -16,9 +16,9 @@ import {
     Users,
     XCircle,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { CurrencyDisplay, EmptyState, StatCard, StatusBadge } from '@/components/wedding';
 import type { Guest, Schedule, Wedding } from '@/types';
 
 interface DashboardProps {
@@ -58,33 +58,26 @@ export default function Dashboard({
     recentGifts,
     schedules,
 }: DashboardProps) {
-    // Calculate days remaining
     const weddingDate = new Date(wedding.wedding_date);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const diffTime = weddingDate.getTime() - today.getTime();
     const daysRemaining = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-    const formatUsd = (num: number) =>
-        new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num);
-
-    const formatKhr = (num: number) =>
-        new Intl.NumberFormat('km-KH', { maximumFractionDigits: 0 }).format(num) + ' ៛';
-
     return (
         <>
             <Head title="Wedding Dashboard" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-col gap-6 p-4 md:p-6 lg:p-8 max-w-7xl mx-auto">
                 {/* Hero Wedding Header */}
-                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 p-6 text-white shadow-md">
+                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 p-6 md:p-8 text-white shadow-md">
                     <div className="relative z-10 flex flex-col justify-between gap-4 md:flex-row md:items-center">
-                        <div className="space-y-1.5">
+                        <div className="space-y-2">
                             <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-medium backdrop-blur-sm">
                                 <Heart className="size-3.5 fill-current" />
                                 <span>Wedding Management System</span>
                             </div>
-                            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+                            <h1 className="font-serif text-2xl font-bold tracking-tight md:text-4xl text-white">
                                 {wedding.groom_name} &amp; {wedding.bride_name}
                             </h1>
                             <div className="flex flex-wrap items-center gap-3 text-xs text-white/90 md:text-sm">
@@ -105,7 +98,7 @@ export default function Dashboard({
 
                         <div className="flex flex-wrap items-center gap-3">
                             <div className="rounded-xl bg-white/15 px-4 py-2.5 text-center backdrop-blur-md">
-                                <div className="text-2xl font-extrabold">
+                                <div className="text-2xl font-extrabold font-mono">
                                     {daysRemaining > 0 ? daysRemaining : 0}
                                 </div>
                                 <div className="text-[11px] font-medium tracking-wide uppercase text-white/80">
@@ -126,9 +119,9 @@ export default function Dashboard({
                     </div>
                 </div>
 
-                {/* Quick Navigation / Action Bar */}
+                {/* Quick Navigation Action Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="text-sm font-semibold text-muted-foreground">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         Quick Management Actions
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -158,191 +151,82 @@ export default function Dashboard({
                     </div>
                 </div>
 
-                {/* Guest Statistics Cards */}
+                {/* Guest Attendance Overview Cards */}
                 <div>
-                    <h2 className="mb-3 text-sm font-semibold tracking-tight text-muted-foreground uppercase">
-                        Guest Attendance Overview (FR-02 / FR-04)
+                    <h2 className="mb-3 text-xs font-bold tracking-wider uppercase text-muted-foreground">
+                        Guest Attendance Overview (FR-02)
                     </h2>
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                <CardTitle className="text-sm font-medium">Total Invited</CardTitle>
-                                <Users className="size-4 text-muted-foreground" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold">{guestCounts.total}</div>
-                                <p className="text-xs text-muted-foreground">Registered on list</p>
-                            </CardContent>
-                        </Card>
-
-                        <Card className="border-emerald-200 dark:border-emerald-950">
-                            <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                <CardTitle className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
-                                    Confirmed
-                                </CardTitle>
-                                <UserCheck className="size-4 text-emerald-600" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                                    {guestCounts.confirmed}
-                                </div>
-                                <p className="text-xs text-muted-foreground">
-                                    ~ {guestCounts.attending_pax} total attendees
-                                </p>
-                            </CardContent>
-                        </Card>
-
-                        <Card className="border-amber-200 dark:border-amber-950">
-                            <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                <CardTitle className="text-sm font-medium text-amber-600 dark:text-amber-400">
-                                    Pending RSVP
-                                </CardTitle>
-                                <Clock className="size-4 text-amber-600" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
-                                    {guestCounts.pending}
-                                </div>
-                                <p className="text-xs text-muted-foreground">Awaiting response</p>
-                            </CardContent>
-                        </Card>
-
-                        <Card className="border-rose-200 dark:border-rose-950">
-                            <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                <CardTitle className="text-sm font-medium text-rose-600 dark:text-rose-400">
-                                    Declined
-                                </CardTitle>
-                                <XCircle className="size-4 text-rose-600" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold text-rose-600 dark:text-rose-400">
-                                    {guestCounts.declined}
-                                </div>
-                                <p className="text-xs text-muted-foreground">Cannot attend</p>
-                            </CardContent>
-                        </Card>
-
-                        <Card className="border-blue-200 dark:border-blue-950">
-                            <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                <CardTitle className="text-sm font-medium text-blue-600 dark:text-blue-400">
-                                    Attended
-                                </CardTitle>
-                                <CheckCircle2 className="size-4 text-blue-600" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                                    {guestCounts.attended}
-                                </div>
-                                <p className="text-xs text-muted-foreground">Checked in at hall</p>
-                            </CardContent>
-                        </Card>
+                        <StatCard
+                            title="Total Invited"
+                            icon={Users}
+                            value={guestCounts.total}
+                            description="Registered on list"
+                        />
+                        <StatCard
+                            title="Confirmed"
+                            icon={UserCheck}
+                            value={guestCounts.confirmed}
+                            description={`~ ${guestCounts.attending_pax} total attendees`}
+                            variant="emerald"
+                        />
+                        <StatCard
+                            title="Pending RSVP"
+                            icon={Clock}
+                            value={guestCounts.pending}
+                            description="Awaiting response"
+                            variant="amber"
+                        />
+                        <StatCard
+                            title="Declined"
+                            icon={XCircle}
+                            value={guestCounts.declined}
+                            description="Cannot attend"
+                            variant="rose"
+                        />
+                        <StatCard
+                            title="Attended"
+                            icon={CheckCircle2}
+                            value={guestCounts.attended}
+                            description="Checked in at hall"
+                            variant="blue"
+                        />
                     </div>
                 </div>
 
-                {/* Financial Overview (USD & KHR) */}
+                {/* Financial Overview (Dual USD & KHR) */}
                 <div>
-                    <h2 className="mb-3 text-sm font-semibold tracking-tight text-muted-foreground uppercase">
+                    <h2 className="mb-3 text-xs font-bold tracking-wider uppercase text-muted-foreground">
                         Financial Tracking (USD &amp; KHR Multi-Currency)
                     </h2>
                     <div className="grid gap-4 md:grid-cols-3">
-                        {/* Gifts Card */}
-                        <Card className="border-emerald-100 bg-emerald-50/30 dark:border-emerald-900 dark:bg-emerald-950/20">
-                            <CardHeader className="pb-2">
-                                <div className="flex items-center justify-between">
-                                    <CardTitle className="text-base font-semibold text-emerald-800 dark:text-emerald-300">
-                                        Total Gifts Received
-                                    </CardTitle>
-                                    <div className="rounded-full bg-emerald-100 p-2 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300">
-                                        <TrendingUp className="size-4" />
-                                    </div>
-                                </div>
-                                <CardDescription>ចំណងដៃទទួលបានសរុប</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-2">
-                                <div className="flex items-baseline justify-between border-b pb-1.5">
-                                    <span className="text-xs text-muted-foreground">USD ($):</span>
-                                    <span className="text-lg font-bold text-emerald-700 dark:text-emerald-400">
-                                        {formatUsd(finance.gifts_usd)}
-                                    </span>
-                                </div>
-                                <div className="flex items-baseline justify-between">
-                                    <span className="text-xs text-muted-foreground">KHR (៛):</span>
-                                    <span className="text-lg font-bold text-emerald-700 dark:text-emerald-400">
-                                        {formatKhr(finance.gifts_khr)}
-                                    </span>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Expenses Card */}
-                        <Card className="border-rose-100 bg-rose-50/30 dark:border-rose-900 dark:bg-rose-950/20">
-                            <CardHeader className="pb-2">
-                                <div className="flex items-center justify-between">
-                                    <CardTitle className="text-base font-semibold text-rose-800 dark:text-rose-300">
-                                        Total Wedding Expenses
-                                    </CardTitle>
-                                    <div className="rounded-full bg-rose-100 p-2 text-rose-700 dark:bg-rose-900 dark:text-rose-300">
-                                        <TrendingDown className="size-4" />
-                                    </div>
-                                </div>
-                                <CardDescription>ការចំណាយពិធីការសរុប</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-2">
-                                <div className="flex items-baseline justify-between border-b pb-1.5">
-                                    <span className="text-xs text-muted-foreground">USD ($):</span>
-                                    <span className="text-lg font-bold text-rose-700 dark:text-rose-400">
-                                        {formatUsd(finance.expenses_usd)}
-                                    </span>
-                                </div>
-                                <div className="flex items-baseline justify-between">
-                                    <span className="text-xs text-muted-foreground">KHR (៛):</span>
-                                    <span className="text-lg font-bold text-rose-700 dark:text-rose-400">
-                                        {formatKhr(finance.expenses_khr)}
-                                    </span>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Net Balance Card */}
-                        <Card className="border-blue-100 bg-blue-50/30 dark:border-blue-900 dark:bg-blue-950/20">
-                            <CardHeader className="pb-2">
-                                <div className="flex items-center justify-between">
-                                    <CardTitle className="text-base font-semibold text-blue-800 dark:text-blue-300">
-                                        Net Balance (Ledger)
-                                    </CardTitle>
-                                    <div className="rounded-full bg-blue-100 p-2 text-blue-700 dark:bg-blue-900 dark:text-blue-300">
-                                        <DollarSign className="size-4" />
-                                    </div>
-                                </div>
-                                <CardDescription>ជញ្ជីងថវិកាចំណងដៃដកចំណាយ</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-2">
-                                <div className="flex items-baseline justify-between border-b pb-1.5">
-                                    <span className="text-xs text-muted-foreground">USD Balance:</span>
-                                    <span
-                                        className={`text-lg font-bold ${
-                                            finance.net_usd >= 0
-                                                ? 'text-emerald-700 dark:text-emerald-400'
-                                                : 'text-rose-700 dark:text-rose-400'
-                                        }`}
-                                    >
-                                        {formatUsd(finance.net_usd)}
-                                    </span>
-                                </div>
-                                <div className="flex items-baseline justify-between">
-                                    <span className="text-xs text-muted-foreground">KHR Balance:</span>
-                                    <span
-                                        className={`text-lg font-bold ${
-                                            finance.net_khr >= 0
-                                                ? 'text-emerald-700 dark:text-emerald-400'
-                                                : 'text-rose-700 dark:text-rose-400'
-                                        }`}
-                                    >
-                                        {formatKhr(finance.net_khr)}
-                                    </span>
-                                </div>
-                            </CardContent>
-                        </Card>
+                        <StatCard
+                            title="Total Gifts Received"
+                            subtitle="ចំណងដៃទទួលបានសរុប"
+                            icon={TrendingUp}
+                            usdAmount={finance.gifts_usd}
+                            khrAmount={finance.gifts_khr}
+                            variant="emerald"
+                            type="gift"
+                        />
+                        <StatCard
+                            title="Total Wedding Expenses"
+                            subtitle="ការចំណាយពិធីការសរុប"
+                            icon={TrendingDown}
+                            usdAmount={finance.expenses_usd}
+                            khrAmount={finance.expenses_khr}
+                            variant="rose"
+                            type="expense"
+                        />
+                        <StatCard
+                            title="Net Wedding Balance"
+                            subtitle="ជញ្ជីងថវិកាចំណងដៃដកចំណាយ"
+                            icon={DollarSign}
+                            usdAmount={finance.net_usd}
+                            khrAmount={finance.net_khr}
+                            variant="blue"
+                            type="neutral"
+                        />
                     </div>
                 </div>
 
@@ -361,9 +245,11 @@ export default function Dashboard({
                         </CardHeader>
                         <CardContent className="divide-y p-0">
                             {recentGuests.length === 0 ? (
-                                <div className="p-4 text-center text-sm text-muted-foreground">
-                                    No guests recorded yet.
-                                </div>
+                                <EmptyState
+                                    icon={Users}
+                                    title="No guests recorded yet"
+                                    description="Start adding guests to the wedding list."
+                                />
                             ) : (
                                 recentGuests.map((guest) => (
                                     <div key={guest.id} className="flex items-center justify-between p-4">
@@ -380,20 +266,7 @@ export default function Dashboard({
                                             </div>
                                         </div>
                                         <div>
-                                            <Badge
-                                                variant={
-                                                    guest.status === 'confirmed'
-                                                        ? 'default'
-                                                        : guest.status === 'attended'
-                                                          ? 'outline'
-                                                          : guest.status === 'declined'
-                                                            ? 'destructive'
-                                                            : 'secondary'
-                                                }
-                                                className="capitalize"
-                                            >
-                                                {guest.status}
-                                            </Badge>
+                                            <StatusBadge status={guest.status} />
                                         </div>
                                     </div>
                                 ))
@@ -415,9 +288,11 @@ export default function Dashboard({
                             </CardHeader>
                             <CardContent className="divide-y p-0">
                                 {recentGifts.length === 0 ? (
-                                    <div className="p-4 text-center text-sm text-muted-foreground">
-                                        No gifts recorded yet.
-                                    </div>
+                                    <EmptyState
+                                        icon={Gift}
+                                        title="No gifts recorded yet"
+                                        description="Contributions will appear here when recorded."
+                                    />
                                 ) : (
                                     recentGifts.map((gift) => (
                                         <div key={gift.id} className="flex items-center justify-between p-4">
@@ -427,11 +302,13 @@ export default function Dashboard({
                                                     {gift.received_at}
                                                 </div>
                                             </div>
-                                            <div className="font-bold text-sm text-emerald-600 dark:text-emerald-400">
-                                                {gift.currency === 'USD'
-                                                    ? formatUsd(gift.amount)
-                                                    : formatKhr(gift.amount)}
-                                            </div>
+                                            <CurrencyDisplay
+                                                amount={gift.amount}
+                                                currency={gift.currency}
+                                                size="md"
+                                                colored
+                                                type="gift"
+                                            />
                                         </div>
                                     ))
                                 )}
@@ -452,7 +329,7 @@ export default function Dashboard({
                             <CardContent className="space-y-3 p-4 pt-0">
                                 {schedules.map((item) => (
                                     <div key={item.id} className="flex items-start gap-3 text-sm">
-                                        <div className="min-w-16 rounded-md bg-muted px-2 py-1 text-center text-xs font-semibold">
+                                        <div className="min-w-16 rounded-md bg-muted px-2 py-1 text-center text-xs font-semibold font-mono">
                                             {item.start_time.substring(0, 5)}
                                         </div>
                                         <div>

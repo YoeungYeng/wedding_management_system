@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHeader } from '@/components/wedding';
 import type { Wedding } from '@/types';
 
 interface WeddingEditProps {
@@ -33,20 +34,19 @@ export default function WeddingEdit({ wedding }: WeddingEditProps) {
             <Head title="Wedding Information Settings" />
 
             <div className="flex flex-col gap-6 p-4 md:p-6 max-w-4xl">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Wedding Information (FR-03)</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Configure couple names, event date, venue details, and digital invitation settings.
-                        </p>
-                    </div>
-                    <Button asChild variant="outline">
-                        <a href={`/invitation/${wedding.slug}`} target="_blank" rel="noreferrer">
-                            <ExternalLink className="mr-1.5 size-4" />
-                            View Invitation
-                        </a>
-                    </Button>
-                </div>
+                <PageHeader
+                    title="Wedding Information (FR-03)"
+                    subtitle="Configure couple names, event date, venue details, and digital invitation settings."
+                    icon={Heart}
+                    action={
+                        <Button asChild variant="outline">
+                            <a href={`/invitation/${wedding.slug}`} target="_blank" rel="noreferrer">
+                                <ExternalLink className="mr-1.5 size-4" />
+                                View Invitation
+                            </a>
+                        </Button>
+                    }
+                />
 
                 <form onSubmit={handleSubmit}>
                     <Card>

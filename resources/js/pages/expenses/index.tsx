@@ -21,6 +21,12 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import {
+    CurrencyDisplay,
+    EmptyState,
+    PageHeader,
+    StatCard,
+} from '@/components/wedding';
 import type { Expense, Wedding } from '@/types';
 
 interface ExpensesIndexProps {
@@ -140,67 +146,52 @@ export default function ExpensesIndex({
         });
     };
 
-    const formatUsd = (num: number) =>
-        new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num);
-
-    const formatKhr = (num: number) =>
-        new Intl.NumberFormat('km-KH', { maximumFractionDigits: 0 }).format(num) + ' ៛';
-
     return (
         <>
             <Head title="Wedding Expenses Tracking" />
 
             <div className="flex flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Expenses Tracking (FR-07)</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Record budget expenditure by category in USD and Cambodian Riel (KHR).
-                        </p>
-                    </div>
-                    <Button onClick={openAddDialog}>
-                        <Plus className="mr-1.5 size-4" />
-                        Add New Expense
-                    </Button>
-                </div>
+                <PageHeader
+                    title="Expenses Tracking (FR-07)"
+                    subtitle="Record budget expenditure by category in USD and Cambodian Riel (KHR)."
+                    icon={ReceiptText}
+                    action={
+                        <Button onClick={openAddDialog}>
+                            <Plus className="mr-1.5 size-4" />
+                            Add New Expense
+                        </Button>
+                    }
+                />
 
                 {/* Summary Cards */}
                 <div className="grid gap-4 sm:grid-cols-3">
-                    <Card className="border-rose-200 dark:border-rose-950">
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-rose-700 dark:text-rose-400">
-                                Total Expenses in USD ($)
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-rose-700 dark:text-rose-400">
-                                {formatUsd(totals.usd)}
-                            </div>
-                        </CardContent>
-                    </Card>
+                    <StatCard
+                        title="Total USD Expenses"
+                        subtitle="ការចំណាយជាដុល្លារ"
+                        icon={ReceiptText}
+                        usdAmount={totals.usd}
+                        variant="rose"
+                        type="expense"
+                        description="Vendor deposits & supplies in USD"
+                    />
 
-                    <Card className="border-rose-200 dark:border-rose-950">
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-rose-700 dark:text-rose-400">
-                                Total Expenses in KHR (៛)
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-rose-700 dark:text-rose-400">
-                                {formatKhr(totals.khr)}
-                            </div>
-                        </CardContent>
-                    </Card>
+                    <StatCard
+                        title="Total KHR Expenses"
+                        subtitle="ការចំណាយជារៀល"
+                        icon={ReceiptText}
+                        khrAmount={totals.khr}
+                        variant="rose"
+                        type="expense"
+                        description="Local services & cash in KHR"
+                    />
 
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium">Recorded Expenses</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{totals.count}</div>
-                            <p className="text-xs text-muted-foreground">Budget items</p>
-                        </CardContent>
-                    </Card>
+                    <StatCard
+                        title="Recorded Expenses"
+                        subtitle="ចំនួនមុខចំណាយ"
+                        value={totals.count}
+                        variant="default"
+                        description="Active budget line items"
+                    />
                 </div>
 
                 {/* Search & Category Filter */}
@@ -284,8 +275,18 @@ export default function ExpensesIndex({
                             <tbody className="divide-y">
                                 {expenses.data.length === 0 ? (
                                     <tr>
-                                        <td colSpan={6} className="p-8 text-center text-muted-foreground">
-                                            No expenses recorded yet.
+                                        <td colSpan={6} className="p-8 text-center">
+                                            <EmptyState
+                                                icon={ReceiptText}
+                                                title="No expenses recorded yet"
+                                                description="Record your first vendor payment or budget expense."
+                                                action={
+                                                    <Button size="sm" onClick={openAddDialog}>
+                                                        <Plus className="mr-1.5 size-4" />
+                                                        Add Expense
+                                                    </Button>
+                                                }
+                                            />
                                         </td>
                                     </tr>
                                 ) : (
@@ -304,10 +305,14 @@ export default function ExpensesIndex({
                                                     {expense.category}
                                                 </span>
                                             </td>
-                                            <td className="px-4 py-3.5 font-bold text-rose-700 dark:text-rose-400">
-                                                {expense.currency === 'USD'
-                                                    ? formatUsd(Number(expense.amount))
-                                                    : formatKhr(Number(expense.amount))}
+                                            <td className="px-4 py-3.5">
+                                                <CurrencyDisplay
+                                                    amount={Number(expense.amount)}
+                                                    currency={expense.currency}
+                                                    size="md"
+                                                    colored
+                                                    type="expense"
+                                                />
                                             </td>
                                             <td className="px-4 py-3.5 text-muted-foreground">
                                                 {expense.paid_to || '—'}

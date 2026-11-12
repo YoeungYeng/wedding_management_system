@@ -1,8 +1,8 @@
 import { Head } from '@inertiajs/react';
 import { DollarSign, FileText, Heart, Printer, TrendingDown, TrendingUp, Users } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { CurrencyDisplay, StatCard, StatusBadge } from '@/components/wedding';
 import type { Expense, Gift, Guest, Wedding } from '@/types';
 
 interface ReportsIndexProps {
@@ -41,12 +41,6 @@ export default function ReportsIndex({
     expenses,
     expensesByCategory,
 }: ReportsIndexProps) {
-    const formatUsd = (num: number) =>
-        new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num);
-
-    const formatKhr = (num: number) =>
-        new Intl.NumberFormat('km-KH', { maximumFractionDigits: 0 }).format(num) + ' ៛';
-
     return (
         <>
             <Head title="Wedding Summary Reports" />
@@ -83,77 +77,38 @@ export default function ReportsIndex({
                         I. Financial Ledger &amp; Currency Balance
                     </h2>
                     <div className="grid gap-4 sm:grid-cols-3">
-                        <Card className="border-emerald-200 bg-emerald-50/20 dark:bg-emerald-950/10">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-sm font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
-                                    <TrendingUp className="size-4" />
-                                    Total Monetary Gifts
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-1">
-                                <div className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
-                                    {formatUsd(financialSummary.gifts_usd)}
-                                </div>
-                                <div className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
-                                    {formatKhr(financialSummary.gifts_khr)}
-                                </div>
-                                <p className="text-xs text-muted-foreground pt-1">
-                                    {gifts.length} total gift envelopes recorded
-                                </p>
-                            </CardContent>
-                        </Card>
+                        <StatCard
+                            title="Total Monetary Gifts"
+                            subtitle="ចំណងដៃទទួលបានសរុប"
+                            icon={TrendingUp}
+                            usdAmount={financialSummary.gifts_usd}
+                            khrAmount={financialSummary.gifts_khr}
+                            variant="emerald"
+                            type="gift"
+                            description={`${gifts.length} total gift envelopes recorded`}
+                        />
 
-                        <Card className="border-rose-200 bg-rose-50/20 dark:bg-rose-950/10">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-sm font-semibold text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
-                                    <TrendingDown className="size-4" />
-                                    Total Wedding Expenses
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-1">
-                                <div className="text-xl font-bold text-rose-700 dark:text-rose-400">
-                                    {formatUsd(financialSummary.expenses_usd)}
-                                </div>
-                                <div className="text-xl font-bold text-rose-700 dark:text-rose-400">
-                                    {formatKhr(financialSummary.expenses_khr)}
-                                </div>
-                                <p className="text-xs text-muted-foreground pt-1">
-                                    {expenses.length} budgeted line items
-                                </p>
-                            </CardContent>
-                        </Card>
+                        <StatCard
+                            title="Total Wedding Expenses"
+                            subtitle="ការចំណាយមង្គលការសរុប"
+                            icon={TrendingDown}
+                            usdAmount={financialSummary.expenses_usd}
+                            khrAmount={financialSummary.expenses_khr}
+                            variant="rose"
+                            type="expense"
+                            description={`${expenses.length} budgeted line items`}
+                        />
 
-                        <Card className="border-blue-200 bg-blue-50/20 dark:bg-blue-950/10">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-sm font-semibold text-blue-800 dark:text-blue-300 flex items-center gap-1.5">
-                                    <DollarSign className="size-4" />
-                                    Net Wedding Balance
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-1">
-                                <div
-                                    className={`text-xl font-bold ${
-                                        financialSummary.net_usd >= 0
-                                            ? 'text-emerald-700 dark:text-emerald-400'
-                                            : 'text-rose-700 dark:text-rose-400'
-                                    }`}
-                                >
-                                    {formatUsd(financialSummary.net_usd)}
-                                </div>
-                                <div
-                                    className={`text-xl font-bold ${
-                                        financialSummary.net_khr >= 0
-                                            ? 'text-emerald-700 dark:text-emerald-400'
-                                            : 'text-rose-700 dark:text-rose-400'
-                                    }`}
-                                >
-                                    {formatKhr(financialSummary.net_khr)}
-                                </div>
-                                <p className="text-xs text-muted-foreground pt-1">
-                                    Net savings after expenses
-                                </p>
-                            </CardContent>
-                        </Card>
+                        <StatCard
+                            title="Net Wedding Balance"
+                            subtitle="សមតុល្យចុងក្រោយសរុប"
+                            icon={DollarSign}
+                            usdAmount={financialSummary.net_usd}
+                            khrAmount={financialSummary.net_khr}
+                            variant="blue"
+                            type="neutral"
+                            description="Net financial result after expenses"
+                        />
                     </div>
                 </div>
 
@@ -177,10 +132,14 @@ export default function ReportsIndex({
                                         <tr key={idx} className="hover:bg-muted/30">
                                             <td className="px-4 py-3 font-medium">{item.category}</td>
                                             <td className="px-4 py-3 text-xs">{item.currency}</td>
-                                            <td className="px-4 py-3 font-bold text-right">
-                                                {item.currency === 'USD'
-                                                    ? formatUsd(Number(item.total))
-                                                    : formatKhr(Number(item.total))}
+                                            <td className="px-4 py-3 text-right">
+                                                <CurrencyDisplay
+                                                    amount={Number(item.total)}
+                                                    currency={item.currency}
+                                                    size="md"
+                                                    colored
+                                                    type="expense"
+                                                />
                                             </td>
                                         </tr>
                                     ))}
@@ -244,18 +203,7 @@ export default function ReportsIndex({
                                                 {guest.table_number || '—'}
                                             </td>
                                             <td className="px-4 py-3 text-right">
-                                                <Badge
-                                                    variant={
-                                                        guest.status === 'confirmed'
-                                                            ? 'default'
-                                                            : guest.status === 'declined'
-                                                              ? 'destructive'
-                                                              : 'secondary'
-                                                    }
-                                                    className="capitalize text-[10px]"
-                                                >
-                                                    {guest.status}
-                                                </Badge>
+                                                <StatusBadge status={guest.status} />
                                             </td>
                                         </tr>
                                     ))}

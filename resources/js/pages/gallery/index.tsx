@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { EmptyState, PageHeader } from '@/components/wedding';
 import type { GalleryItem, Wedding } from '@/types';
 
 interface GalleryIndexProps {
@@ -63,24 +64,32 @@ export default function GalleryIndex({ wedding, photos }: GalleryIndexProps) {
             <Head title="Wedding Photo Gallery" />
 
             <div className="flex flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Photo Gallery (FR-09)</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Manage wedding photos and moderate images visible on the public invitation website.
-                        </p>
-                    </div>
-                    <Button onClick={() => setIsAddOpen(true)}>
-                        <Plus className="mr-1.5 size-4" />
-                        Add Photo
-                    </Button>
-                </div>
+                <PageHeader
+                    title="Photo Gallery (FR-09)"
+                    subtitle="Manage wedding photos and moderate images visible on the public invitation website."
+                    icon={ImageIcon}
+                    action={
+                        <Button onClick={() => setIsAddOpen(true)}>
+                            <Plus className="mr-1.5 size-4" />
+                            Add Photo
+                        </Button>
+                    }
+                />
 
                 {photos.length === 0 ? (
                     <Card>
-                        <CardContent className="p-12 text-center text-muted-foreground">
-                            <ImageIcon className="mx-auto size-10 mb-2 opacity-40" />
-                            <p>No gallery photos added yet. Click "Add Photo" to upload.</p>
+                        <CardContent className="p-12">
+                            <EmptyState
+                                icon={ImageIcon}
+                                title="No gallery photos added yet"
+                                description="Upload or link photos of pre-wedding ceremonies, engagement, or venue memories."
+                                action={
+                                    <Button size="sm" onClick={() => setIsAddOpen(true)}>
+                                        <Plus className="mr-1.5 size-4" />
+                                        Add Photo
+                                    </Button>
+                                }
+                            />
                         </CardContent>
                     </Card>
                 ) : (

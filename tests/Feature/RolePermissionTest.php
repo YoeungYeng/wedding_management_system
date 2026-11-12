@@ -75,4 +75,3 @@ test('admin has superadmin bypass on all permissions', function () {
         ->and($admin->hasPermission('gifts.manage'))->toBeTrue()
         ->and($admin->isAdmin())->toBeTrue();
 });
-

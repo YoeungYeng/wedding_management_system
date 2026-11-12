@@ -35,6 +35,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { PageHeader } from '@/components/wedding';
 import type { Permission, Role, RoleUser } from '@/types';
 
 interface RolesIndexProps {
@@ -137,24 +138,17 @@ export default function RolesIndex({ roles, permissionsByModule, users }: RolesI
             <Head title="Dynamic Roles & Permissions" />
 
             <div className="flex flex-col gap-6 p-4 md:p-6 max-w-6xl mx-auto">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <ShieldCheck className="size-6 text-primary" />
-                            <h1 className="text-2xl font-bold tracking-tight">
-                                Dynamic Roles &amp; Permissions
-                            </h1>
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                            Configure system roles, fine-tune dynamic permission matrices, and assign staff access.
-                        </p>
-                    </div>
-
-                    <Button onClick={() => setIsAddRoleOpen(true)}>
-                        <Plus className="mr-1.5 size-4" />
-                        Create Custom Role
-                    </Button>
-                </div>
+                <PageHeader
+                    title="Dynamic Roles & Permissions"
+                    subtitle="Configure system roles, fine-tune dynamic permission matrices, and assign staff access."
+                    icon={ShieldCheck}
+                    action={
+                        <Button onClick={() => setIsAddRoleOpen(true)}>
+                            <Plus className="mr-1.5 size-4" />
+                            Create Custom Role
+                        </Button>
+                    }
+                />
 
                 {/* Tabs */}
                 <div className="flex border-b border-border">

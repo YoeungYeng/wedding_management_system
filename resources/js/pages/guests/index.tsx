@@ -31,6 +31,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { EmptyState, PageHeader } from '@/components/wedding';
 import type { Guest, Wedding } from '@/types';
 
 interface GuestsIndexProps {
@@ -158,20 +159,19 @@ export default function GuestsIndex({ wedding, guests, counts, filters }: Guests
         <>
             <Head title="Guest Management" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-col gap-6 p-4 md:p-6 max-w-7xl mx-auto">
                 {/* Header */}
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Guest Management (FR-04)</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Manage guest lists, invitations, table assignments, and attendance status.
-                        </p>
-                    </div>
-                    <Button onClick={openAddDialog}>
-                        <Plus className="mr-1.5 size-4" />
-                        Add New Guest
-                    </Button>
-                </div>
+                <PageHeader
+                    title="Guest Management (FR-04)"
+                    subtitle="Manage guest lists, invitations, table assignments, and attendance status."
+                    icon={Users}
+                    action={
+                        <Button onClick={openAddDialog}>
+                            <Plus className="mr-1.5 size-4" />
+                            Add New Guest
+                        </Button>
+                    }
+                />
 
                 {/* Status Badges Filter Bar */}
                 <div className="flex flex-wrap gap-2">
@@ -269,8 +269,18 @@ export default function GuestsIndex({ wedding, guests, counts, filters }: Guests
                             <tbody className="divide-y">
                                 {guests.data.length === 0 ? (
                                     <tr>
-                                        <td colSpan={7} className="p-8 text-center text-muted-foreground">
-                                            No guests match your criteria.
+                                        <td colSpan={7} className="p-8 text-center">
+                                            <EmptyState
+                                                icon={Users}
+                                                title="No guests match your criteria"
+                                                description="Try adjusting your search query or register a new wedding guest."
+                                                action={
+                                                    <Button size="sm" onClick={openAddDialog}>
+                                                        <Plus className="mr-1.5 size-4" />
+                                                        Add Guest
+                                                    </Button>
+                                                }
+                                            />
                                         </td>
                                     </tr>
                                 ) : (

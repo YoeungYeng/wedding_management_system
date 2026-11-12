@@ -37,6 +37,23 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        $defaultAdmin = config('auth.default_admin', [
+            'name' => 'Yeng Yoeung',
+            'email' => 'yeng.yoeung@invareiv.com.kh',
+            'password' => 'password',
+            'role' => 'admin',
+        ]);
+
+        User::firstOrCreate(
+            ['email' => $defaultAdmin['email']],
+            [
+                'name' => $defaultAdmin['name'],
+                'password' => Hash::make($defaultAdmin['password']),
+                'role' => $defaultAdmin['role'] ?? 'admin',
+                'email_verified_at' => now(),
+            ]
+        );
+
         $organizer = User::firstOrCreate(
             ['email' => 'organizer@wedding.com'],
             [

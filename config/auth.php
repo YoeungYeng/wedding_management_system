@@ -22,6 +22,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Default Administrator Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Defines the primary default administrator credentials used for system
+    | seeding, administrative bootstrapping, and the login portal pre-fill.
+    |
+    */
+
+    'default_admin' => [
+        'name' => env('DEFAULT_ADMIN_NAME', 'Yeng Yoeung'),
+        'email' => env('DEFAULT_ADMIN_EMAIL', 'yeng.yoeung@invareiv.com.kh'),
+        'password' => env('DEFAULT_ADMIN_PASSWORD', 'password'),
+        'role' => env('DEFAULT_ADMIN_ROLE', 'admin'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Authentication Guards
     |--------------------------------------------------------------------------
     |

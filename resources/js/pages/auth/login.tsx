@@ -1,28 +1,33 @@
 import { Form, Head } from '@inertiajs/react';
+import { ArrowRight, Lock, Mail } from 'lucide-react';
+import { useState } from 'react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
-import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { register } from '@/routes';
 import { store } from '@/routes/login';
-import { request } from '@/routes/password';
-import PasskeyVerify from '@/components/passkey-verify';
 
 type Props = {
     status?: string;
-    canResetPassword: boolean;
+    defaultEmail?: string;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({ status, defaultEmail }: Props) {
+    const [email, setEmail] = useState(defaultEmail || 'yeng.yoeung@invareiv.com.kh');
+    const [password, setPassword] = useState('');
+
     return (
         <>
-            <Head title="Log in" />
+            <Head title="Staff & Admin Portal Login" />
 
-            <PasskeyVerify />
+            {status && (
+                <div className="rounded-xl bg-emerald-50 p-3.5 text-center text-sm font-medium text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400">
+                    {status}
+                </div>
+            )}
 
             <Form
                 {...store.form()}
@@ -31,87 +36,104 @@ export default function Login({ status, canResetPassword }: Props) {
             >
                 {({ processing, errors }) => (
                     <>
-                        <div className="grid gap-6">
+                        <div className="grid gap-5">
+                            {/* Email Input */}
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    name="email"
-                                    required
-                                    autoFocus
-                                    tabIndex={1}
-                                    autoComplete="email"
-                                    placeholder="email@example.com"
-                                />
+                                <Label htmlFor="email" className="text-sm font-semibold text-foreground sm:text-base">
+                                    Email Address (អ៊ីមែលបុគ្គលិក)
+                                </Label>
+                                <div className="relative">
+                                    <Mail className="pointer-events-none absolute left-3.5 top-3.5 size-5 text-muted-foreground" />
+                                    <Input
+                                        id="email"
+                                        type="email"
+                                        name="email"
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        required
+                                        autoFocus
+                                        tabIndex={1}
+                                        autoComplete="email"
+                                        placeholder={defaultEmail || 'e.g. admin@wedding.com'}
+                                        className="h-12 rounded-xl pl-11 text-base"
+                                    />
+                                </div>
                                 <InputError message={errors.email} />
                             </div>
 
+                            {/* Password Input */}
                             <div className="grid gap-2">
-                                <div className="flex items-center">
-                                    <Label htmlFor="password">Password</Label>
-                                    {canResetPassword && (
-                                        <TextLink
-                                            href={request()}
-                                            className="ml-auto text-sm"
-                                            tabIndex={5}
-                                        >
-                                            Forgot your password?
-                                        </TextLink>
-                                    )}
+                                <Label htmlFor="password" className="text-sm font-semibold text-foreground sm:text-base">
+                                    Password (ពាក្យសម្ងាត់)
+                                </Label>
+                                <div className="relative">
+                                    <Lock className="pointer-events-none absolute left-3.5 top-3.5 z-10 size-5 text-muted-foreground" />
+                                    <PasswordInput
+                                        id="password"
+                                        name="password"
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        required
+                                        tabIndex={2}
+                                        autoComplete="current-password"
+                                        placeholder="••••••••"
+                                        className="h-12 rounded-xl pl-11 text-base"
+                                    />
                                 </div>
-                                <PasswordInput
-                                    id="password"
-                                    name="password"
-                                    required
-                                    tabIndex={2}
-                                    autoComplete="current-password"
-                                    placeholder="Password"
-                                />
                                 <InputError message={errors.password} />
                             </div>
 
-                            <div className="flex items-center space-x-3">
+                            {/* Remember Me */}
+                            <div className="flex items-center space-x-2.5 pt-1">
                                 <Checkbox
                                     id="remember"
                                     name="remember"
                                     tabIndex={3}
+                                    defaultChecked
+                                    className="size-4.5"
                                 />
-                                <Label htmlFor="remember">Remember me</Label>
+                                <Label
+                                    htmlFor="remember"
+                                    className="cursor-pointer select-none text-sm text-foreground/80 sm:text-base"
+                                >
+                                    Remember me on this browser (ចងចាំការចូលប្រើ)
+                                </Label>
                             </div>
 
+                            {/* Submit Button */}
                             <Button
                                 type="submit"
-                                className="mt-4 w-full"
+                                className="mt-2 h-12 w-full rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 text-base font-semibold text-white shadow-md shadow-rose-600/25 transition active:scale-[0.99] hover:from-rose-700 hover:to-rose-800"
                                 tabIndex={4}
                                 disabled={processing}
                                 data-test="login-button"
                             >
-                                {processing && <Spinner />}
-                                Log in
+                                {processing ? (
+                                    <Spinner className="mr-2" />
+                                ) : (
+                                    <ArrowRight className="mr-2 size-5" />
+                                )}
+                                <span>Log In to Portal (ចូលប្រើប្រព័ន្ធ)</span>
                             </Button>
                         </div>
 
-                        <div className="text-center text-sm text-muted-foreground">
-                            Don't have an account?{' '}
-                            <TextLink href={register()} tabIndex={5}>
-                                Sign up
-                            </TextLink>
+                        {/* Administrative Security Notice */}
+                        <div className="rounded-2xl border border-border/60 bg-muted/50 p-3.5 text-center">
+                            <div className="text-xs font-semibold text-foreground/90 sm:text-sm">
+                                🔒 Administrator Provisioned Portal
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+                                គណនីបុគ្គលិកត្រូវបានបង្កើត និងកំណត់សិទ្ធិដោយ Admin។
+                            </p>
                         </div>
                     </>
                 )}
             </Form>
-
-            {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {status}
-                </div>
-            )}
         </>
     );
 }
 
 Login.layout = {
-    title: 'Log in to your account',
-    description: 'Enter your email and password below to log in',
+    title: 'Staff & Administrator Login (ចូលប្រើប្រព័ន្ធ)',
+    description: 'Enter your authorized email and password to access the wedding portal.',
 };

@@ -22,6 +22,22 @@ test('users can authenticate using the login screen', function () {
     $response->assertRedirect(route('dashboard', absolute: false));
 });
 
+test('admin user yeng.yoeung can authenticate directly', function () {
+    $user = User::factory()->create([
+        'email' => 'yeng.yoeung@invareiv.com.kh',
+        'password' => bcrypt('password'),
+        'role' => 'admin',
+    ]);
+
+    $response = $this->post(route('login.store'), [
+        'email' => 'yeng.yoeung@invareiv.com.kh',
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticatedAs($user);
+    $response->assertRedirect(route('dashboard', absolute: false));
+});
+
 test('users with two factor enabled are redirected to two factor challenge', function () {
     $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
 
@@ -58,7 +74,7 @@ test('users can logout', function () {
 
     $response = $this->actingAs($user)->post(route('logout'));
 
-    $response->assertRedirect(route('home'));
+    $response->assertRedirect(route('login'));
 
     $this->assertGuest();
 });

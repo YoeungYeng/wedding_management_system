@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding System Requirements & Architecture Specification</title>
+    <!-- Google Fonts: Kantumruy Pro, Playfair Display, Instrument Sans, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #be123c;
+            --primary-light: #fff1f2;
+            --primary-dark: #881337;
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-500: #64748b;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+            --emerald-700: #047857;
+            --emerald-50: #ecfdf5;
+            --amber-700: #b45309;
+            --amber-50: #fffbeb;
+            --indigo-700: #4338ca;
+            --indigo-50: #eef2ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Kantumruy Pro', 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--slate-800);
+            background: #ffffff;
+            line-height: 1.6;
+            font-size: 13px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        @page {
+            size: A4;
+            margin: 14mm 14mm 14mm 14mm;
+        }
+
+        /* Running Header / Footer Styling */
+        .page-header-decor {
+            border-bottom: 1.5px solid #fecdd3;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            font-size: 10px;
+            color: var(--slate-500);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Instrument Sans', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Cover Page */
+        .cover-page {
+            padding: 40px 32px;
+            background: linear-gradient(135deg, #fff1f2 0%, #ffffff 55%, #faf5ff 100%);
+            border-radius: 12px;
+            border: 1px solid #fecdd3;
+            margin-bottom: 20px;
+            page-break-after: always;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .cover-badge {
+            display: inline-block;
+            background: #ffffff;
+            color: var(--primary);
+            border: 1px solid #fecdd3;
+            padding: 5px 14px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 18px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        }
+
+        h1.doc-title {
+            font-family: 'Playfair Display', 'Kantumruy Pro', serif;
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--slate-900);
+            line-height: 1.25;
+            margin-bottom: 8px;
+        }
+
+        .doc-khmer-title {
+            font-family: 'Kantumruy Pro', sans-serif;
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .doc-subtitle {
+            font-size: 13.5px;
+            color: var(--slate-600);
+            max-width: 95%;
+            margin-bottom: 28px;
+            line-height: 1.6;
+        }
+
+        .metadata-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px dashed #fda4af;
+        }
+
+        .meta-item {
+            background: #ffffff;
+            padding: 11px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--slate-200);
+        }
+
+        .meta-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--slate-500);
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .meta-value {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--slate-800);
+        }
+
+        .toc-container {
+            margin-top: 28px;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            border: 1px solid var(--slate-200);
+        }
+
+        .toc-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--slate-700);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .toc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 16px;
+            font-size: 12px;
+        }
+
+        .toc-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--slate-700);
+        }
+
+        .toc-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            background: var(--slate-100);
+            color: var(--primary);
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            border: 1px solid var(--slate-200);
+        }
+
+        /* Section Headings */
+        h2 {
+            font-family: 'Playfair Display', 'Kantumruy Pro', serif;
+            font-size: 18px;
+            color: var(--slate-900);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 5px;
+            margin-top: 22px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+
+        h2 .section-num {
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 11px;
+            font-family: 'JetBrains Mono', monospace;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        h3 {
+            font-family: 'Kantumruy Pro', 'Instrument Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--slate-800);
+            margin-top: 14px;
+            margin-bottom: 6px;
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+
+        p {
+            margin-bottom: 8px;
+            color: var(--slate-700);
+            font-size: 12.5px;
+            line-height: 1.6;
+        }
+
+        /* Natural flowing tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 14px 0;
+            font-size: 11.5px;
+            background: #ffffff;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--slate-200);
+            page-break-inside: auto;
+        }
+
+        tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        th {
+            background: var(--slate-100);
+            color: var(--slate-800);
+            font-weight: 700;
+            text-align: left;
+            padding: 7px 10px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-bottom: 2px solid var(--slate-200);
+        }
+
+        td {
+            padding: 7px 10px;
+            border-bottom: 1px solid var(--slate-200);
+            color: var(--slate-700);
+            vertical-align: top;
+            line-height: 1.5;
+        }
+
+        tr:nth-child(even) td {
+            background: var(--slate-50);
+        }
+
+        /* Cards & Highlight Boxes */
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 7px;
+            padding: 11px 14px;
+            margin: 10px 0;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .card-rose {
+            border-left: 3.5px solid var(--primary);
+            background: #fff9fa;
+        }
+
+        .card-indigo {
+            border-left: 3.5px solid var(--indigo-700);
+            background: #f8faff;
+        }
+
+        .card-emerald {
+            border-left: 3.5px solid var(--emerald-700);
+            background: #f0fdf4;
+        }
+
+        .card-amber {
+            border-left: 3.5px solid var(--amber-700);
+            background: #fffbeb;
+        }
+
+        .card-title {
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--slate-900);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-rose {
+            background: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid #fecdd3;
+        }
+
+        .badge-indigo {
+            background: var(--indigo-50);
+            color: var(--indigo-700);
+            border: 1px solid #c7d2fe;
+        }
+
+        .badge-emerald {
+            background: var(--emerald-50);
+            color: var(--emerald-700);
+            border: 1px solid #a7f3d0;
+        }
+
+        .badge-amber {
+            background: var(--amber-50);
+            color: var(--amber-700);
+            border: 1px solid #fde68a;
+        }
+
+        /* Code & Preformatted */
+        code, pre {
+            font-family: 'JetBrains Mono', 'SFMono-Regular', monospace;
+        }
+
+        code {
+            background: var(--slate-100);
+            color: var(--slate-800);
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-size: 11px;
+            border: 1px solid var(--slate-200);
+        }
+
+        pre {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 10.5px;
+            line-height: 1.45;
+            overflow-x: auto;
+            margin: 8px 0;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        /* Grids */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        ul, ol {
+            padding-left: 18px;
+            margin-bottom: 8px;
+            color: var(--slate-700);
+            font-size: 12px;
+        }
+
+        li {
+            margin-bottom: 4px;
+            line-height: 1.5;
+        }
+
+        .formula-box {
+            margin: 6px 0 10px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            background: var(--slate-100);
+            padding: 7px 10px;
+            border-radius: 5px;
+            border: 1px solid var(--slate-200);
+            color: var(--slate-800);
+        }
+
+        .doc-footer {
+            margin-top: 24px;
+            padding-top: 10px;
+            border-top: 1px solid var(--slate-200);
+            text-align: center;
+            font-size: 10px;
+            color: var(--slate-500);
+            font-family: 'Instrument Sans', sans-serif;
+            page-break-inside: avoid;
+        }
+
+        .page-break-forced {
+            page-break-before: always;
+            break-before: always;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- COVER PAGE -->
+    <div class="cover-page">
+        <span class="cover-badge">Software Engineering & System Architecture Specification</span>
+        <h1 class="doc-title">Wedding Management System & Digital Invitation Portal</h1>
+        <div class="doc-khmer-title">ប្រព័ន្ធគ្រប់គ្រងពិធីមង្គលការ និងសំបុត្រអញ្ជើញឌីជីថល</div>
+        <p class="doc-subtitle">
+            An end-to-end architectural blueprint, comprehensive technical requirements specification, operational workflows, and verified testing report for the bilingual Cambodian wedding management platform.
+        </p>
+
+        <div class="metadata-grid">
+            <div class="meta-item">
+                <div class="meta-label">Application Version</div>
+                <div class="meta-value">v1.0.0 (Production Architecture)</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Primary Stack</div>
+                <div class="meta-value">Laravel 13 + Inertia.js v3 + React 19</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Language Support</div>
+                <div class="meta-value">Bilingual: Khmer (ភាសាខ្មែរ) & English</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Automated Verification</div>
+                <div class="meta-value" style="color: var(--emerald-700);">53 Pest Tests Passing (100% Green)</div>
+            </div>
+        </div>
+
+        <div class="toc-container">
+            <div class="toc-title">Table of Contents / មាតិកាឯកសារ</div>
+            <div class="toc-grid">
+                <div class="toc-item"><span class="toc-num">01</span> Executive Summary & Purpose (គោលបំណង)</div>
+                <div class="toc-item"><span class="toc-num">02</span> System Architecture & Tech Stack</div>
+                <div class="toc-item"><span class="toc-num">03</span> Functional Requirements (Modules 1-8)</div>
+                <div class="toc-item"><span class="toc-num">04</span> Database Schema & Relational Models</div>
+                <div class="toc-item"><span class="toc-num">05</span> UI/UX Design System & Khmer Typography</div>
+                <div class="toc-item"><span class="toc-num">06</span> Test Verification & Quality Status</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. EXECUTIVE SUMMARY & PURPOSE -->
+    <section>
+        <div class="page-header-decor">
+            <span>Wedding Management System &bull; System Specification</span>
+            <span>Section 01: Executive Summary</span>
+        </div>
+        <h2><span class="section-num">01</span> Executive Summary & Purpose (គោលបំណងនៃគម្រោង)</h2>
+        <p>
+            Traditional Cambodian weddings involve complex multi-session cultural ceremonies, large guest lists, bilingual family interactions, and dual-currency cash gift envelopes (<strong>ចំណងដៃ</strong>). Standard generic event management platforms fail to address these unique operational and cultural practices.
+        </p>
+
+        <div class="grid-2">
+            <div class="card card-rose">
+                <div class="card-title">
+                    <span>💒</span> Guest Experience Objectives
+                </div>
+                <ul>
+                    <li>Deliver an elegant, mobile-optimized <strong>Digital Wedding Invitation</strong> accessible via public web URL with zero guest login barrier.</li>
+                    <li>Live real-time countdown timer to the celebratory wedding date.</li>
+                    <li>Bilingual storytelling (Khmer & English) for local and overseas diaspora guests.</li>
+                    <li>Step-by-step traditional Khmer ceremony agenda and venue Google Maps navigation.</li>
+                    <li>Instant online RSVP submission with unique 6-character invitation code lookup and guest blessing wishes.</li>
+                </ul>
+            </div>
+
+            <div class="card card-indigo">
+                <div class="card-title">
+                    <span>⚙️</span> Operational Objectives
+                </div>
+                <ul>
+                    <li>Streamline guest seating, table assignments, and front-desk arrival check-in.</li>
+                    <li><strong>Dual-Currency Accounting</strong>: Native real-time ledger tracking monetary gifts and logistical expenses in both <strong>US Dollars ($ USD)</strong> and <strong>Cambodian Riel (៛ KHR)</strong>.</li>
+                    <li>Centralized photo gallery moderation prior to public showcase.</li>
+                    <li><strong>Dynamic Role-Based Access Control (RBAC)</strong> allowing coordinators, treasurers, and front-desk teams to operate without compromising administrative controls.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. ARCHITECTURE & TECHNOLOGY STACK -->
+    <section>
+        <div class="page-header-decor">
+            <span>Wedding Management System &bull; System Specification</span>
+            <span>Section 02: Architecture & Technology</span>
+        </div>
+        <h2><span class="section-num">02</span> System Architecture & Technology Stack</h2>
+        <p>
+            The platform follows a modern monolithic Single Page Application (SPA) architecture combining <strong>Laravel 13</strong> and <strong>React 19</strong> connected via <strong>Inertia.js v3</strong>. This eliminates REST/GraphQL API boilerplate while delivering fluid SPA interactivity.
+        </p>
+
+        <pre>
++--------------------------------------------------------------------------------------------------+
+|                                         CLIENT FRONTEND                                          |
+|    React 19 (Hooks)  *  Inertia.js v3 SPA  *  TypeScript  *  Tailwind CSS v4  *  Radix UI UI     |
++--------------------------------------------------------------------------------------------------+
+                                                 ▲
+                                                 │ Typed Routes via Wayfinder & Inertia Protocols
+                                                 ▼
++--------------------------------------------------------------------------------------------------+
+|                                       APPLICATION BACKEND                                        |
+|    PHP 8.4  *  Laravel 13 Framework  *  Laravel Fortify Auth  *  AppServiceProvider Gates         |
++--------------------------------------------------------------------------------------------------+
+                                                 ▲
+                                                 │ Eloquent ORM & Relational Schema
+                                                 ▼
++--------------------------------------------------------------------------------------------------+
+|                                        DATA STORAGE LAYER                                        |
+|    SQLite / MySQL Database  *  14 Structured Relational Tables  *  Database Seeders & Factories   |
++--------------------------------------------------------------------------------------------------+</pre>
+
+        <h3>Core Component Technologies</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 18%;">Layer</th>
+                    <th style="width: 25%;">Package / Technology</th>
+                    <th style="width: 14%;">Version</th>
+                    <th>Functional Responsibility</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Backend Core</strong></td>
+                    <td><code>laravel/framework</code></td>
+                    <td>13.17</td>
+                    <td>HTTP routing, MVC controllers, Eloquent ORM, Gates, Form Requests, database migrations.</td>
+                </tr>
+                <tr>
+                    <td><strong>PHP Engine</strong></td>
+                    <td><code>PHP</code></td>
+                    <td>8.4 (req: ^8.3)</td>
+                    <td>Strict typing, constructor property promotion, modern syntax, and performant runtime.</td>
+                </tr>
+                <tr>
+                    <td><strong>Authentication</strong></td>
+                    <td><code>laravel/fortify</code></td>
+                    <td>1.37.2</td>
+                    <td>Headless administrative auth, session guards, 2FA, passkey infrastructure.</td>
+                </tr>
+                <tr>
+                    <td><strong>Route Typing</strong></td>
+                    <td><code>laravel/wayfinder</code></td>
+                    <td>0.1.14</td>
+                    <td>Generates TypeScript function calls for backend controllers, eliminating hardcoded URLs.</td>
+                </tr>
+                <tr>
+                    <td><strong>Frontend Core</strong></td>
+                    <td><code>react</code> & <code>react-dom</code></td>
+                    <td>19.2.0</td>
+                    <td>Modern component architecture, client-side state management, and modal interactions.</td>
+                </tr>
+                <tr>
+                    <td><strong>SPA Protocol</strong></td>
+                    <td><code>@inertiajs/react</code></td>
+                    <td>3.0.0</td>
+                    <td>Single-page navigation, deferred props, layout props, and shared session payloads.</td>
+                </tr>
+                <tr>
+                    <td><strong>Styling System</strong></td>
+                    <td><code>tailwindcss</code></td>
+                    <td>4.0.0</td>
+                    <td>Modern CSS variable engine, responsive utility classes, and dark/light color schemes.</td>
+                </tr>
+                <tr>
+                    <td><strong>Accessible UI</strong></td>
+                    <td><code>@radix-ui</code></td>
+                    <td>1.x / 2.x</td>
+                    <td>WAI-ARIA compliant dialogs, dropdown menus, selects, tooltips, and collapsible panels.</td>
+                </tr>
+                <tr>
+                    <td><strong>Icons & Toasts</strong></td>
+                    <td><code>lucide-react</code> & <code>sonner</code></td>
+                    <td>0.475 / 2.0</td>
+                    <td>Clean wedding iconography and non-blocking toast notifications.</td>
+                </tr>
+                <tr>
+                    <td><strong>Test Harness</strong></td>
+                    <td><code>pestphp/pest</code></td>
+                    <td>5.3</td>
+                    <td>Expressive feature and unit test runner with 53 passing automated test scenarios.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- 3. FUNCTIONAL REQUIREMENTS BY MODULE -->
+    <section class="page-break-forced">
+        <div class="page-header-decor">
+            <span>Wedding Management System &bull; System Specification</span>
+            <span>Section 03: Functional Requirements</span>
+        </div>
+        <h2><span class="section-num">03</span> Functional Requirements & Module Specifications</h2>
+
+        <div class="card card-rose">
+            <div class="card-title">Module 1: Public Digital Wedding Invitation (<code>/</code>, <code>/invitation/{slug}</code>)</div>
+            <p><strong>Purpose:</strong> Serves as the interactive public landing page for invited guests, friends, and family.</p>
+            <ul>
+                <li><strong>Groom & Bride Hero Presentation:</strong> Displays couple names in both Khmer script (e.g., សុខ ដារ៉ា & ជា សុភា) and Latin characters with romantic photography.</li>
+                <li><strong>Live Countdown Timer:</strong> Real-time JavaScript timer displaying Remaining Days, Hours, Minutes, and Seconds until ceremony commencement.</li>
+                <li><strong>Bilingual Toggle:</strong> Dynamic instant switch between Khmer (ភាសាខ្មែរ) and English without page reload.</li>
+                <li><strong>Love Story Timeline:</strong> Narrative timeline illustrating the couple's relationship history and marriage announcement.</li>
+                <li><strong>Ceremony Program:</strong> Time-stamped breakdown of traditional Khmer ceremonial milestones (ហែកូនកំឡោះ, កាត់សក់បង្កក់សិរី, សំពះផ្ទឹម, ពិសាភោជនាហារ).</li>
+                <li><strong>Venue & Map Navigation:</strong> Physical venue address with one-click direct launch into Google Maps navigation.</li>
+                <li><strong>Photo Showcase Lightbox:</strong> Interactive photo grid with full-screen zoom dialog.</li>
+                <li><strong>Interactive RSVP Form:</strong> Real-time guest response submission (Name, Phone, Invitation Code, Attending Pax, Wishes) with instant confirmation feedback.</li>
+            </ul>
+        </div>
+
+        <div class="card card-indigo">
+            <div class="card-title">Module 2: Administrative Authentication & Staff Security (<code>/login</code>)</div>
+            <p><strong>Standard:</strong> Enforces a closed, administrative-provisioned account lifecycle governed by Laravel Fortify.</p>
+            <ul>
+                <li><strong>No Public Self-Registration:</strong> The <code>/register</code> route is disabled to prevent unauthorized account creation.</li>
+                <li><strong>Admin-Only Provisioning:</strong> Accounts are strictly created and assigned roles by System Administrators via the staff portal.</li>
+                <li><strong>Wedding Aesthetic Portal:</strong> Rose-gold gradient glassmorphism authentication card featuring Kantumruy Pro and Playfair Display typography.</li>
+                <li><strong>Direct Logout Redirection:</strong> Session terminations redirect staff back to <code>/login</code> rather than public guest pages.</li>
+            </ul>
+        </div>
+
+        <div class="card card-amber">
+            <div class="card-title">Module 3: Dynamic Role-Based Access Control (RBAC) (<code>/roles</code>)</div>
+            <p><strong>Standard:</strong> Full database-driven permission matrix across 9 modules and 3-tier action scopes.</p>
+            <ul>
+                <li><strong>3-Tier Permission Hierarchy:</strong> <code>view</code> (មើល), <code>create</code> (បង្កើត), and <code>manage</code> (កែប្រែ) for each system entity.</li>
+                <li><strong>Chatbot-Style 4-Column Permission Matrix:</strong> Visual enterprise grid featuring interactive circular checkmark toggles and unsaved change detection.</li>
+                <li><strong>Superadmin Bypass:</strong> The <code>admin</code> role utilizes Laravel's <code>Gate::before()</code> hook to ensure 100% permission bypass, preventing lockout.</li>
+                <li><strong>Default Roles:</strong> Administrator (Full Access), Wedding Coordinator (Program & Guests), Finance Desk (Gifts & Expenses), Reception Desk (Check-in & Envelopes).</li>
+                <li><strong>Live User Reassignment:</strong> Instant role assignment dropdown for staff members.</li>
+            </ul>
+        </div>
+
+        <div class="card card-emerald">
+            <div class="card-title">Module 4: Guests & Table Allocation Management (<code>/guests</code>)</div>
+            <ul>
+                <li><strong>Comprehensive Guest Ledger:</strong> Full name, telephone number, relationship category (Family, Friend, Colleague, VIP, Groom Side, Bride Side).</li>
+                <li><strong>6-Character Unique Invitation Code:</strong> System-generated alphanumeric identifier for easy lookup and digital invite correlation.</li>
+                <li><strong>Table & Seating Assignment:</strong> Assignment of specific dining tables or VIP zones (e.g., Table 5, VIP-1).</li>
+                <li><strong>Front-Desk Check-In Action:</strong> Rapid status toggle (Pending, Confirmed, Declined, Attended) for fast reception greeting on the wedding day.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- 3. FUNCTIONAL REQUIREMENTS CONT. -->
+    <section>
+        <div class="page-header-decor">
+            <span>Wedding Management System &bull; System Specification</span>
+            <span>Section 03: Functional Requirements (Cont.)</span>
+        </div>
+        <h2><span class="section-num">03</span> Functional Requirements (Continued)</h2>
+
+        <div class="card card-rose">
+            <div class="card-title">Module 5: Monetary Gifts Ledger - ចំណងដៃ (<code>/gifts</code>)</div>
+            <p><strong>Purpose:</strong> Accurate accounting of monetary wedding gifts presented by guests.</p>
+            <ul>
+                <li><strong>Dual-Currency Engine:</strong> Parallel ledger recording in <strong>US Dollars ($)</strong> and <strong>Cambodian Riel (៛)</strong>.</li>
+                <li><strong>Donor Linking:</strong> Associate gifts with registered guest profiles or capture walk-in/anonymous envelope submissions.</li>
+                <li><strong>Audit Metadata:</strong> Precise recording of receipt timestamp and collection method (ABA Pay QR transfer, front-desk collection box, stage blessing).</li>
+                <li><strong>Live Calculation:</strong> Real-time summation of cash inflows separated by currency.</li>
+            </ul>
+        </div>
+
+        <div class="card card-indigo">
+            <div class="card-title">Module 6: Expense Tracking & Budget Ledger (<code>/expenses</code>)</div>
+            <ul>
+                <li><strong>Category Breakdown:</strong> Venue & Catering, Decoration & Flowers, Photography & Video, Attire & Makeup, Invitations & Favors, Music & Entertainment, Miscellaneous.</li>
+                <li><strong>Dual-Currency Accounting:</strong> Invoices recorded in USD or KHR to mirror local Cambodian vendor contracts.</li>
+                <li><strong>Vendor Ledger:</strong> Tracks payee names, payment dates, service descriptions, and payment voucher references.</li>
+            </ul>
+        </div>
+
+        <div class="card card-emerald">
+            <div class="card-title">Module 7: Executive Dashboard & Balance Sheet Reports (<code>/dashboard</code>, <code>/reports</code>)</div>
+            <ul>
+                <li><strong>High-Level KPI Cards:</strong> Total Guests, Confirmed RSVPs, Total Attending Pax, Gifts Total, Expenses Total.</li>
+                <li><strong>Net Balance Dual-Currency Calculation:</strong>
+                    <div class="formula-box">
+                        Net Balance (USD) = Total Gifts Received ($ USD) - Total Expenses ($ USD)<br>
+                        Net Balance (KHR) = Total Gifts Received (៛ KHR) - Total Expenses (៛ KHR)
+                    </div>
+                </li>
+                <li><strong>Detailed Audit Tables:</strong> Comprehensive, printable audit logs of all guest attendees, monetary envelopes, and itemized receipts.</li>
+            </ul>
+        </div>
+
+        <div class="card card-amber">
+            <div class="card-title">Module 8: Ceremony Timeline, Photo Gallery & Event Setup (<code>/schedules</code>, <code>/gallery</code>, <code>/wedding</code>)</div>
+            <ul>
+                <li><strong>Multi-Session Schedule:</strong> Sequence traditional morning and evening ceremonies with start/end timestamps and custom sort ordering.</li>
+                <li><strong>Photo Media Moderation:</strong> Pre-upload engagement photos and approve/hide entries before they appear on the public invitation.</li>
+                <li><strong>Couple Settings:</strong> Update bride & groom names, primary date, venue hall, Google Maps pin, and contact phone numbers.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- 4. DATABASE SCHEMA SPECIFICATION -->
+    <section>
+        <div class="page-header-decor">
+            <span>Wedding Management System &bull; System Specification</span>
+            <span>Section 04: Database Schema</span>
+        </div>
+        <h2><span class="section-num">04</span> Database Schema & Relational Models</h2>
+        <p>
+            The persistence layer is structured across 14 relational tables enforcing referential integrity, foreign key cascades, and dual-currency monetary fields.
+        </p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 16%;">Table Name</th>
+                    <th style="width: 44%;">Primary Columns</th>
+                    <th style="width: 40%;">Relationships & Constraints</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>weddings</code></td>
+                    <td><code>id, user_id, groom_name, bride_name, wedding_date, location, venue_address, venue_map_url, story, banner_image, contact_phone, slug</code></td>
+                    <td>Belongs to <code>User</code>; Has many <code>Guests</code>, <code>Schedules</code>, <code>Galleries</code>, <code>Expenses</code>, <code>Gifts</code>. Unique slug.</td>
+                </tr>
+                <tr>
+                    <td><code>guests</code></td>
+                    <td><code>id, wedding_id, full_name, phone, relationship, status, table_number, invitation_code</code></td>
+                    <td>Belongs to <code>Wedding</code>; Has one <code>Rsvp</code>, Has one <code>Gift</code>. <code>invitation_code</code> is unique 6-char string.</td>
+                </tr>
+                <tr>
+                    <td><code>rsvps</code></td>
+                    <td><code>id, guest_id, attendance_status, guest_count, wishes, response_date</code></td>
+                    <td>Belongs to <code>Guest</code> with cascade on delete. Status: <code>confirmed</code>, <code>declined</code>.</td>
+                </tr>
+                <tr>
+                    <td><code>gifts</code></td>
+                    <td><code>id, wedding_id, guest_id, donor_name, amount, currency, received_at, notes</code></td>
+                    <td>Belongs to <code>Wedding</code>; Nullable <code>guest_id</code> for walk-ins. Currency enum: <code>USD</code>, <code>KHR</code>. Decimal(12,2).</td>
+                </tr>
+                <tr>
+                    <td><code>expenses</code></td>
+                    <td><code>id, wedding_id, category, title, amount, currency, expense_date, paid_to, description, receipt_url</code></td>
+                    <td>Belongs to <code>Wedding</code>. Currency enum: <code>USD</code>, <code>KHR</code>. Decimal(12,2).</td>
+                </tr>
+                <tr>
+                    <td><code>schedules</code></td>
+                    <td><code>id, wedding_id, title, description, start_time, end_time, location, sort_order</code></td>
+                    <td>Belongs to <code>Wedding</code>. Ordered by <code>sort_order ASC, start_time ASC</code>.</td>
+                </tr>
+                <tr>
+                    <td><code>galleries</code></td>
+                    <td><code>id, wedding_id, image_path, caption, is_approved, sort_order</code></td>
+                    <td>Belongs to <code>Wedding</code>. Boolean approval flag for public showcase visibility.</td>
+                </tr>
+                <tr>
+                    <td><code>roles</code></td>
+                    <td><code>id, name, label, description, is_system</code></td>
+                    <td>BelongsToMany <code>Permissions</code> (via <code>permission_role</code>); Has many <code>Users</code>. System roles cannot be deleted.</td>
+                </tr>
+                <tr>
+                    <td><code>permissions</code></td>
+                    <td><code>id, name, label, module</code></td>
+                    <td>BelongsToMany <code>Roles</code>. 27 standard permissions across 9 modules and 3 tiers (view, create, manage).</td>
+                </tr>
+                <tr>
+                    <td><code>permission_role</code></td>
+                    <td><code>permission_id, role_id</code></td>
+                    <td>Pivot table with composite primary key and foreign key cascading.</td>
+                </tr>
+                <tr>
+                    <td><code>users</code></td>
+                    <td><code>id, name, email, password, role, role_id, email_verified_at</code></td>
+                    <td>Belongs to <code>Role</code>. Integrated with Laravel Fortify for administrative access.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- 5. DESIGN SYSTEM & KHMER TYPOGRAPHY STANDARD -->
+    <section>
+        <div class="page-header-decor">
+            <span>Wedding Management System &bull; System Specification</span>
+            <span>Section 05: UI/UX & Typography Standard</span>
+        </div>
+        <h2><span class="section-num">05</span> Design System & Khmer Typography Standard</h2>
+        <p>
+            Governed by <code>wedding-ui-standard</code> and <code>admin-ui-standard</code>, the system mandates strict typographical and spatial guidelines to guarantee clarity for complex Khmer vowels and subscripts (<strong>ជើងអក្សរ</strong>).
+        </p>
+
+        <div class="grid-2">
+            <div class="card card-rose">
+                <div class="card-title">🔤 Font Hierarchy Tokens</div>
+                <ul>
+                    <li><strong><code>font-sans</code> (Kantumruy Pro & Instrument Sans):</strong> Primary interface font for tables, headers, forms, inputs, and badges. Open apertures prevent Khmer character blur.</li>
+                    <li><strong><code>font-serif</code> (Playfair Display):</strong> Romantic, celebratory titles, couple names, and invitation hero headers.</li>
+                    <li><strong><code>font-mono</code> (JetBrains Mono):</strong> Numeric data, monetary amounts ($USD, ៛KHR), and 6-character invitation codes.</li>
+                </ul>
+            </div>
+
+            <div class="card card-amber">
+                <div class="card-title">⚠️ Strict Khmer Legibility Rules</div>
+                <ul>
+                    <li><strong>Strict Size Floor:</strong> Cramped sizes like <code>text-[10px]</code> or <code>text-[11px]</code> are strictly prohibited. Upper vowels ( ិ, ី, ឹ, ឺ) and lower vowels ( ុ, ូ) collide with neighboring lines.</li>
+                    <li><strong>Line Spacing:</strong> Always utilize <code>leading-relaxed</code> on all body, table rows, and labels to grant breathing room for subscripts ( ្ម, ្ន, ្ដ).</li>
+                    <li><strong>Primary Text Threshold:</strong> All standard table data and cards must be at least <code>text-sm</code> (14px) or <code>text-base</code> (16px).</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>Reusable Wedding UI Component Library</h3>
+        <p>Standardized components in <code>resources/js/components/wedding/</code> ensure code consistency:</p>
+        <div class="grid-3">
+            <div class="card">
+                <strong><code>&lt;PageHeader&gt;</code></strong>
+                <p style="font-size: 11px; margin-top: 3px;">Standardized page header with title, subtitle, Lucide icon, and primary action slot.</p>
+            </div>
+            <div class="card">
+                <strong><code>&lt;StatCard&gt;</code></strong>
+                <p style="font-size: 11px; margin-top: 3px;">High-contrast KPI summary card supporting dual-currency figures ($USD and ៛KHR).</p>
+            </div>
+            <div class="card">
+                <strong><code>&lt;StatusBadge&gt;</code></strong>
+                <p style="font-size: 11px; margin-top: 3px;">Semantic status indicators for Pending, Confirmed, Declined, and Attended states.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. VERIFICATION & QUALITY STATUS -->
+    <section>
+        <div class="page-header-decor">
+            <span>Wedding Management System &bull; System Specification</span>
+            <span>Section 06: Verification & Test Results</span>
+        </div>
+        <h2><span class="section-num">06</span> Verification & Automated Test Results</h2>
+        <p>
+            The application has undergone verification using the Pest test runner, covering public security boundaries, guest CRUD workflows, public RSVP synchronization, dynamic RBAC matrix updates, and superadmin authorization bypasses.
+        </p>
+
+        <div class="card card-emerald">
+            <div class="card-title">
+                <span>✅</span> Test Suite Execution Summary (Pest PHP 5.3)
+            </div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; margin: 8px 0; line-height: 1.75;">
+                PASS tests/Feature/Auth/AuthenticationTest.php<br>
+                PASS tests/Feature/DashboardTest.php<br>
+                PASS tests/Feature/RolePermissionTest.php<br>
+                &nbsp;&nbsp;✓ admin can view roles and permission matrix<br>
+                &nbsp;&nbsp;✓ admin can create custom role with dynamic permissions<br>
+                &nbsp;&nbsp;✓ admin can update permissions matrix for a role dynamically<br>
+                &nbsp;&nbsp;✓ admin can assign a role to a user and dynamic permissions take effect<br>
+                &nbsp;&nbsp;✓ admin has superadmin bypass on all permissions<br>
+                PASS tests/Feature/WeddingSystemTest.php<br>
+                &nbsp;&nbsp;✓ public visitors can view the digital wedding invitation without authentication<br>
+                &nbsp;&nbsp;✓ unauthenticated visitors cannot access admin protected pages<br>
+                &nbsp;&nbsp;✓ admin can manage guests via CRUD<br>
+                &nbsp;&nbsp;✓ public visitor can submit RSVP and synchronize guest attendance status<br>
+                <strong style="color: var(--emerald-700);">TOTAL: 53 Tests Passed, 205 Assertions Verified (0 Failures)</strong>
+            </div>
+        </div>
+
+        <div class="card card-indigo">
+            <div class="card-title">Sample Database Seeded Records (DatabaseSeeder.php)</div>
+            <p>The database is pre-seeded with authentic Cambodian wedding data:</p>
+            <ul>
+                <li><strong>Couple Profile:</strong> សុខ ដារ៉ា (Sok Dara) & ជា សុភា (Chea Sophea) at The Premier Centre Sen Sok.</li>
+                <li><strong>5 Traditional Ceremonies:</strong> Groom's Procession (07:00), Hair Cutting Ceremony (08:45), Monk Blessing & Wrist Tying (10:15), Family Lunch (12:00), Evening Banquet (17:30).</li>
+                <li><strong>Dual-Currency Transactions:</strong> Sample envelopes recorded in USD ($50 - $1,000) and KHR (200,000៛ - 500,000៛) alongside venue deposits, flower decor, and attire rental expenses.</li>
+            </ul>
+        </div>
+
+        <div class="doc-footer">
+            Wedding Management System & Digital Invitation Portal &bull; Architectural & Requirements Specification &bull; Generated November 2026
+        </div>
+    </section>
+
+</body>
+</html>

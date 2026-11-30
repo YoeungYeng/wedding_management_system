@@ -1,19 +1,34 @@
 import { Head, useForm } from '@inertiajs/react';
 import {
     Calendar,
+    CalendarPlus,
+    Camera,
+    Check,
     CheckCircle2,
+    ChevronsUp,
     Clock,
-    Heart,
+    Copy,
+    Home,
     MapPin,
+    MessageCircle,
+    Phone,
+    QrCode,
     Send,
-    Sparkles,
+    Volume2,
+    VolumeX,
     X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { GalleryItem, Schedule, Wedding } from '@/types';
@@ -24,13 +39,368 @@ interface InvitationProps {
     gallery: GalleryItem[];
 }
 
+const KHMER_DIGITS = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+
+function toKhmerDigits(input: string | number): string {
+    return String(input).replace(/\d/g, (d) => KHMER_DIGITS[Number(d)] ?? d);
+}
+
+/** Traditional Khmer Kbach Lotus & Scrollwork Divider */
+function KhmerKbachDivider() {
+    return (
+        <svg
+            viewBox="0 0 360 32"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="mx-auto h-6 w-64 text-[#B88620] sm:w-72"
+            aria-hidden="true"
+        >
+            {/* Outer delicate lines */}
+            <line
+                x1="12"
+                y1="16"
+                x2="122"
+                y2="16"
+                stroke="#9EA889"
+                strokeWidth="1"
+                strokeOpacity="0.7"
+            />
+            <line
+                x1="238"
+                y1="16"
+                x2="348"
+                y2="16"
+                stroke="#9EA889"
+                strokeWidth="1"
+                strokeOpacity="0.7"
+            />
+            {/* Left & Right Khmer Scroll Curls */}
+            <path
+                d="M124 16C132 16 135 9 142 9C147 9 150 12 148 15C146 18 141 17 142 13"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+            />
+            <path
+                d="M132 16C138 19 144 23 152 20"
+                stroke="#8D9B74"
+                strokeWidth="1.1"
+                strokeLinecap="round"
+            />
+            <path
+                d="M236 16C228 16 225 9 218 9C213 9 210 12 212 15C214 18 219 17 218 13"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+            />
+            <path
+                d="M228 16C222 19 216 23 208 20"
+                stroke="#8D9B74"
+                strokeWidth="1.1"
+                strokeLinecap="round"
+            />
+            {/* Center Khmer Kbach Lotus Crown */}
+            <path
+                d="M180 4C183 10 187 13 196 16C187 19 183 22 180 28C177 22 173 19 164 16C173 13 177 10 180 4Z"
+                fill="currentColor"
+                fillOpacity="0.88"
+            />
+            <path
+                d="M168 12C173 12 176 9 180 6C184 9 187 12 192 12"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+            />
+            <circle cx="158" cy="16" r="2" fill="#8D9B74" />
+            <circle cx="202" cy="16" r="2" fill="#8D9B74" />
+            <circle cx="180" cy="16" r="2.2" fill="#FFFDF7" />
+        </svg>
+    );
+}
+
+/** Traditional Khmer Kbach Corner Filigree (ក្បាច់ជ្រុងខ្មែរ) */
+function KhmerKbachCorner({ className = '' }: { className?: string }) {
+    return (
+        <svg
+            viewBox="0 0 84 84"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className={`pointer-events-none size-14 text-[#BA861E] sm:size-16 ${className}`}
+            aria-hidden="true"
+        >
+            {/* Outer L-frame */}
+            <path
+                d="M6 76V18C6 11.3726 11.3726 6 18 6H76"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeOpacity="0.7"
+                strokeLinecap="round"
+            />
+            {/* Inner delicate L-frame */}
+            <path
+                d="M13 68V21C13 16.5817 16.5817 13 21 13H68"
+                stroke="#8E9B71"
+                strokeWidth="1"
+                strokeOpacity="0.6"
+                strokeLinecap="round"
+            />
+            {/* Khmer Kbach Flame-Petal Scroll */}
+            <path
+                d="M18 44C18 32 24 22 36 18C28 24 26 30 28 36C30 30 34 26 44 18C34 29 30 34 26 38C22 42 20 44 18 44Z"
+                fill="currentColor"
+                fillOpacity="0.82"
+            />
+            <path
+                d="M16 56C16 49 20 45 24 44C21 48 21 52 16 56Z"
+                fill="#8E9B71"
+                fillOpacity="0.85"
+            />
+            <path
+                d="M56 16C49 16 45 20 44 24C48 21 52 21 56 16Z"
+                fill="#8E9B71"
+                fillOpacity="0.85"
+            />
+            <circle cx="24" cy="24" r="2.2" fill="#FFFDF7" />
+        </svg>
+    );
+}
+
+/** Royal Khmer Lotus Crest */
+function KhmerLotusCrest() {
+    return (
+        <svg
+            viewBox="0 0 120 56"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="mx-auto h-11 w-28 text-[#BA861E]"
+            aria-hidden="true"
+        >
+            {/* Center spire petal */}
+            <path
+                d="M60 4C64.5 14 66 21 60 30C54 21 55.5 14 60 4Z"
+                fill="currentColor"
+                fillOpacity="0.92"
+            />
+            {/* Inner side petals */}
+            <path
+                d="M44 14C51 17 55 22 54 31C47 28 43 21 44 14Z"
+                fill="currentColor"
+                fillOpacity="0.72"
+            />
+            <path
+                d="M76 14C69 17 65 22 66 31C73 28 77 21 76 14Z"
+                fill="currentColor"
+                fillOpacity="0.72"
+            />
+            {/* Outer Kbach scroll leaves */}
+            <path
+                d="M27 25C36 24 44 27 48 34C39 36 31 32 27 25Z"
+                fill="#8E9B71"
+                fillOpacity="0.85"
+            />
+            <path
+                d="M93 25C84 24 76 27 72 34C81 36 89 32 93 25Z"
+                fill="#8E9B71"
+                fillOpacity="0.85"
+            />
+            {/* Base lotus pedestal */}
+            <path
+                d="M36 40C45 36 53 35 60 35C67 35 75 36 84 40C76 44 68 45 60 45C52 45 44 44 36 40Z"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                fill="#F7F8F2"
+            />
+            <circle cx="60" cy="40" r="2.2" fill="currentColor" />
+            <circle
+                cx="20"
+                cy="36"
+                r="1.8"
+                fill="currentColor"
+                fillOpacity="0.7"
+            />
+            <circle
+                cx="100"
+                cy="36"
+                r="1.8"
+                fill="currentColor"
+                fillOpacity="0.7"
+            />
+        </svg>
+    );
+}
+
+function BotanicalCornerTopRight() {
+    return (
+        <svg
+            viewBox="0 0 260 220"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="pointer-events-none fixed top-0 right-0 z-0 h-44 w-52 opacity-50 sm:h-56 sm:w-64"
+            aria-hidden="true"
+        >
+            <path
+                d="M250 -10C215 28 190 58 145 78"
+                stroke="#8D9B74"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+            />
+            <ellipse
+                cx="206"
+                cy="26"
+                rx="18"
+                ry="7"
+                transform="rotate(-24 206 26)"
+                fill="#B7C2A3"
+            />
+            <ellipse
+                cx="176"
+                cy="42"
+                rx="16"
+                ry="6.5"
+                transform="rotate(-48 176 42)"
+                fill="#CAD4B8"
+            />
+            <ellipse
+                cx="152"
+                cy="74"
+                rx="15"
+                ry="6"
+                transform="rotate(-12 152 74)"
+                fill="#A7B590"
+            />
+            <ellipse
+                cx="228"
+                cy="58"
+                rx="17"
+                ry="6.5"
+                transform="rotate(18 228 58)"
+                fill="#C4CEB2"
+            />
+            <circle cx="236" cy="94" r="14" fill="#E8EEF2" fillOpacity="0.85" />
+            <circle cx="236" cy="94" r="5" fill="#D5A64A" fillOpacity="0.7" />
+        </svg>
+    );
+}
+
+function BotanicalCornerBottomLeft() {
+    return (
+        <svg
+            viewBox="0 0 240 240"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="pointer-events-none fixed bottom-0 left-0 z-0 h-48 w-48 opacity-55 sm:h-60 sm:w-60"
+            aria-hidden="true"
+        >
+            <path
+                d="M12 245C36 188 54 148 92 108"
+                stroke="#7E8E63"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+            />
+            <ellipse
+                cx="48"
+                cy="184"
+                rx="18"
+                ry="7"
+                transform="rotate(32 48 184)"
+                fill="#AEB998"
+            />
+            <ellipse
+                cx="66"
+                cy="150"
+                rx="16"
+                ry="6.5"
+                transform="rotate(12 66 150)"
+                fill="#C3CEB0"
+            />
+            <ellipse
+                cx="88"
+                cy="118"
+                rx="15"
+                ry="6"
+                transform="rotate(42 88 118)"
+                fill="#9AA982"
+            />
+            <circle cx="38" cy="212" r="18" fill="#DCE7EE" fillOpacity="0.9" />
+            <circle cx="38" cy="212" r="6" fill="#C9983A" fillOpacity="0.85" />
+            <circle cx="72" cy="222" r="13" fill="#E7D8BE" fillOpacity="0.8" />
+        </svg>
+    );
+}
+
 export default function Invitation({
     wedding,
     schedules,
     gallery,
 }: InvitationProps) {
     const [lang, setLang] = useState<'km' | 'en'>('km');
+    const [activeDock, setActiveDock] = useState<string>('home');
     const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+    const [isInfoOpen, setIsInfoOpen] = useState(false);
+    const [copiedLink, setCopiedLink] = useState(false);
+    const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+    const audioRef = useRef<HTMLAudioElement | null>(null);
+    const userPausedRef = useRef(false);
+
+    // Wedding background music with browser-safe first-interaction unlock
+    useEffect(() => {
+        const audio = audioRef.current;
+        if (!audio) return;
+
+        audio.volume = 0.55;
+
+        const tryPlay = () => {
+            if (userPausedRef.current) return;
+            void audio
+                .play()
+                .then(() => {
+                    setIsMusicPlaying(true);
+                })
+                .catch(() => {
+                    setIsMusicPlaying(false);
+                });
+        };
+
+        tryPlay();
+
+        const handleFirstInteraction = () => {
+            if (!userPausedRef.current && audio.paused) {
+                tryPlay();
+            }
+        };
+
+        window.addEventListener('pointerdown', handleFirstInteraction, {
+            once: true,
+            passive: true,
+        });
+        window.addEventListener('keydown', handleFirstInteraction, {
+            once: true,
+            passive: true,
+        });
+
+        return () => {
+            window.removeEventListener('pointerdown', handleFirstInteraction);
+            window.removeEventListener('keydown', handleFirstInteraction);
+            audio.pause();
+        };
+    }, []);
+
+    const toggleMusic = () => {
+        const audio = audioRef.current;
+        if (!audio) return;
+
+        if (audio.paused) {
+            userPausedRef.current = false;
+            void audio
+                .play()
+                .then(() => setIsMusicPlaying(true))
+                .catch(() => setIsMusicPlaying(false));
+        } else {
+            userPausedRef.current = true;
+            audio.pause();
+            setIsMusicPlaying(false);
+        }
+    };
 
     // Live Countdown Timer
     const [timeLeft, setTimeLeft] = useState<{
@@ -101,18 +471,97 @@ export default function Invitation({
         });
     };
 
+    const handleAddToCalendar = () => {
+        const dt = wedding.wedding_date.replaceAll('-', '');
+        const title = `${wedding.groom_name} & ${wedding.bride_name} Wedding`;
+        const location = wedding.venue_address
+            ? `${wedding.location}, ${wedding.venue_address}`
+            : wedding.location;
+        const ics = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Wedding Management System//KM//EN',
+            'BEGIN:VEVENT',
+            `DTSTART;VALUE=DATE:${dt}`,
+            `SUMMARY:${title}`,
+            `LOCATION:${location}`,
+            `DESCRIPTION:Wedding Celebration of ${wedding.groom_name} & ${wedding.bride_name}`,
+            'END:VEVENT',
+            'END:VCALENDAR',
+        ].join('\r\n');
+
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${wedding.slug || 'wedding'}-invitation.ics`;
+        link.click();
+        URL.revokeObjectURL(url);
+        toast.success(
+            lang === 'km'
+                ? 'បានទាញយកឯកសារប្រតិទិនរួចរាល់!'
+                : 'Calendar event downloaded!',
+        );
+    };
+
+    const scrollToSection = (id: string) => {
+        setActiveDock(id);
+        const el = document.getElementById(id);
+        if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
+
+    const scrollToTop = () => {
+        setActiveDock('home');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const handleCopyInvitationUrl = () => {
+        const shareUrl = window.location.href;
+        void navigator.clipboard.writeText(shareUrl);
+        setCopiedLink(true);
+        toast.success(
+            lang === 'km'
+                ? 'បានចម្លងតំណភ្ជាប់ធៀបការរួចរាល់!'
+                : 'Invitation link copied!',
+        );
+        setTimeout(() => setCopiedLink(false), 2000);
+    };
+
+    // Date parts for signature centerpiece
+    const eventDate = new Date(wedding.wedding_date);
+    const dayPadded = String(eventDate.getDate()).padStart(2, '0');
+    const yearStr = String(eventDate.getFullYear());
+    const monthKm = eventDate.toLocaleDateString('km-KH', { month: 'long' });
+    const monthEn = eventDate.toLocaleDateString('en-US', { month: 'long' });
+    const weekdayKm = eventDate.toLocaleDateString('km-KH', {
+        weekday: 'long',
+    });
+    const weekdayEn = eventDate.toLocaleDateString('en-US', {
+        weekday: 'long',
+    });
+
     const t = {
         km: {
-            title: 'សិរីសួស្តីអាពាហ៍ពិពាហ៍',
+            formalHeader: 'មានកិត្តិយសសូមគោរពអញ្ជើញ',
             inviteIntro:
-                'យើងខ្ញុំមានកិត្តិយសសូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី អ្នកនាងកញ្ញា និងប្រិយមិត្តជិតឆ្ងាយទាំងអស់ ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយសក្នុងពិធីរៀបអាពាហ៍ពិពាហ៍របស់យើងខ្ញុំ',
+                'ឯកឧត្តម អ្នកឧកញ៉ា លោកជំទាវ លោក លោកស្រី អ្នកនាង កញ្ញា និង ប្រិយមិត្តអញ្ជើញចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធិពរជ័យសិរីសួស្តី ជ័យមង្គល ក្នុងពិធីអាពាហ៍ពិពាហ៍ របស់យើងខ្ញុំទាំងពីរ។',
+            monthLabel: monthKm.startsWith('ខែ') ? monthKm : `ខែ${monthKm}`,
+            weekdayLabel: weekdayKm,
+            dayLabel: toKhmerDigits(dayPadded),
+            timeLabel: 'ម៉ោង ៥ ល្ងាច',
+            yearLabel: toKhmerDigits(yearStr),
+            venueSentencePrefix: 'ពិធីមង្គលការនេះប្រព្រឹត្តទៅនៅ',
+            venueSentenceSuffix: 'ដោយមេត្រីភាព។ សូមអរគុណចំពោះការអញ្ជើញចូលរួមជាកិត្តិយស!',
+            addCalendar: 'កត់ចូលក្នុងប្រតិទិនអ្នក',
             countdownTitle: 'រាប់ថយក្រោយដល់ថ្ងៃសិរីមង្គល',
             days: 'ថ្ងៃ',
             hours: 'ម៉ោង',
             minutes: 'នាទី',
             seconds: 'វិនាទី',
-            scheduleTitle: 'កាលវិភាគកម្មវិធីមង្គលការ',
-            scheduleSubtitle: 'លំដាប់លំដោយនៃពិធីតាមបែបប្រពៃណីខ្មែរ និងពិធីពិសាភោជនាហារ',
+            scheduleTitle: 'កម្មវិធីសិរីមង្គលអាពាហ៍ពិពាហ៍',
+            scheduleSubtitle: 'លំដាប់លំដោយនៃពិធីតាមប្រពៃណីខ្មែរ និងពិសាភោជនាហារ',
             venueTitle: 'ទីតាំងប្រារព្ធពិធី',
             venueButton: 'បើកផែនទី Google Maps',
             galleryTitle: 'កម្រងរូបភាពអនុស្សាវរីយ៍',
@@ -122,550 +571,811 @@ export default function Invitation({
             phone: 'លេខទូរស័ព្ទ',
             inviteCode: 'លេខកូដធៀបការ (ប្រសិនបើមាន)',
             attendancePrompt: 'តើលោកអ្នកអាចអញ្ជើញចូលរួមបានទេ?',
-            attendingYes: 'រីករាយចូលរួម (Joyfully Accept)',
-            attendingNo: 'សុំអភ័យទោស មិនអាចចូលរួម (Regretfully Decline)',
-            guestCount: 'ចំនួនភ្ញៀវចូលរួម (Pax)',
+            attendingYes: 'រីករាយចូលរួម',
+            attendingNo: 'មិនអាចចូលរួម',
+            guestCount: 'ចំនួនភ្ញៀវចូលរួម (នាក់)',
             wishes: 'ពាក្យជូនពរដល់គូស្វាមីភរិយាថ្មី',
             submitRsvp: 'ផ្ញើការឆ្លើយតប RSVP',
             submitting: 'កំពុងផ្ញើ...',
             rsvpSuccess: 'ការឆ្លើយតបរបស់អ្នកត្រូវបានកត់ត្រារួចរាល់! សូមអរគុណយ៉ាងជ្រាលជ្រៅ។',
             footerText: 'ដោយក្តីគោរព និងស្រលាញ់រាប់អានដ៏ស្មោះស្ម័គ្រពីយើងខ្ញុំទាំងពីរ',
+            shareTitle: 'ព័ត៌មានធៀបការ & ទំនាក់ទំនង',
+            shareDesc: 'ចម្លងតំណភ្ជាប់ធៀបការ ឬទាក់ទងមកកាន់គ្រួសារទាំងពីរ',
+            copyLink: 'ចម្លងតំណភ្ជាប់ធៀបការ',
+            copied: 'បានចម្លងរួចរាល់',
+            musicPlaying: 'កំពុងចាក់ភ្លេងការ',
+            musicPaused: 'ចាក់ភ្លេងការ',
         },
         en: {
-            title: 'Wedding Celebration',
+            formalHeader: 'Cordially Invite You',
             inviteIntro:
-                'Together with our families, we joyfully invite you to celebrate our wedding and the beginning of our new chapter together.',
-            countdownTitle: 'Countdown to the Big Day',
+                'Together with our families, we joyfully invite Your Excellencies, Ladies, Gentlemen, and dear friends to honor us with your presence and blessings at our wedding celebration.',
+            monthLabel: monthEn,
+            weekdayLabel: weekdayEn,
+            dayLabel: dayPadded,
+            timeLabel: '5:00 PM',
+            yearLabel: yearStr,
+            venueSentencePrefix: 'The wedding reception will be held at',
+            venueSentenceSuffix:
+                'With warmest regards and deepest appreciation, thank you!',
+            addCalendar: 'Add to Your Calendar',
+            countdownTitle: 'Countdown to Our Special Day',
             days: 'Days',
             hours: 'Hours',
             minutes: 'Mins',
             seconds: 'Secs',
-            scheduleTitle: 'Wedding Schedule & Program',
+            scheduleTitle: 'Wedding Day Program',
             scheduleSubtitle:
-                'Chronological timeline of traditional ceremonies and evening reception',
-            venueTitle: 'Wedding Venue & Location',
-            venueButton: 'View on Google Maps',
-            galleryTitle: 'Pre-Wedding Photo Gallery',
+                'Chronological timeline of traditional Khmer ceremonies and evening banquet',
+            venueTitle: 'Venue & Directions',
+            venueButton: 'Open in Google Maps',
+            galleryTitle: 'Pre-Wedding Memories',
             rsvpTitle: 'RSVP Confirmation',
             rsvpSubtitle:
-                'Please kindly respond to help us prepare our guest accommodations and banquet seating',
+                'Please kindly confirm your attendance so we can prepare seating and hospitality.',
             fullName: 'Your Full Name',
             phone: 'Phone Number',
             inviteCode: 'Invitation Code (Optional)',
             attendancePrompt: 'Will you be attending?',
             attendingYes: 'Joyfully Accept',
             attendingNo: 'Regretfully Decline',
-            guestCount: 'Number of Guests Attending',
-            wishes: 'Blessings & Warm Wishes for the Couple',
+            guestCount: 'Number of Guests',
+            wishes: 'Warm Wishes for the Couple',
             submitRsvp: 'Submit RSVP Confirmation',
             submitting: 'Submitting...',
             rsvpSuccess:
-                'Your RSVP response has been successfully recorded! Thank you warmly.',
-            footerText: 'With all our love and deepest appreciation',
+                'Your RSVP has been recorded! Thank you warmly for responding.',
+            footerText: 'With all our love and deepest gratitude',
+            shareTitle: 'Invitation Link & Contact',
+            shareDesc: 'Share this digital invitation or contact the families',
+            copyLink: 'Copy Invitation Link',
+            copied: 'Copied to Clipboard',
+            musicPlaying: 'Wedding Music On',
+            musicPaused: 'Play Wedding Music',
         },
     }[lang];
 
+    const dockItems = [
+        { id: 'home', icon: Home, label: 'Invitation' },
+        { id: 'schedule', icon: Calendar, label: 'Schedule' },
+        { id: 'venue', icon: MapPin, label: 'Venue' },
+        { id: 'gallery', icon: Camera, label: 'Gallery' },
+        { id: 'qr', icon: QrCode, label: 'Share' },
+        { id: 'rsvp', icon: MessageCircle, label: 'RSVP' },
+    ];
+
     return (
-        <div className="min-h-screen bg-stone-50 text-stone-900 selection:bg-rose-200">
+        <div
+            className="relative min-h-screen overflow-x-hidden bg-[#F5F7F0] pb-20 text-[#3A4A28] selection:bg-[#D5DFB8]"
+            style={{
+                backgroundImage:
+                    'radial-gradient(circle at 15% 15%, rgba(217, 229, 200, 0.55) 0%, transparent 45%), radial-gradient(circle at 85% 30%, rgba(226, 236, 238, 0.65) 0%, transparent 48%), radial-gradient(circle at 50% 80%, rgba(235, 228, 206, 0.5) 0%, transparent 50%)',
+            }}
+        >
             <Head
                 title={`${wedding.groom_name} & ${wedding.bride_name} — Wedding Invitation`}
             />
 
-            {/* Language Switcher Bar */}
-            <header className="sticky top-0 z-50 flex items-center justify-between border-b border-stone-200/80 bg-stone-50/90 px-4 py-2.5 backdrop-blur-md">
-                <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-rose-600 uppercase">
-                    <Heart className="size-3.5 fill-rose-600" />
-                    <span>Wedding Invitation</span>
-                </div>
-                <div className="flex items-center gap-1">
-                    <Button
-                        variant={lang === 'km' ? 'default' : 'ghost'}
-                        size="sm"
-                        className="h-7 px-2.5 text-xs font-medium"
+            {/* Subtle Khmer Pka Chan (ផ្កាច័ន្ទន៍) Silk Watermark Overlay */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none fixed inset-0 z-0 opacity-[0.04]"
+                style={{
+                    backgroundImage: `url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M28 8L34 22L48 28L34 34L28 48L22 34L8 28L22 22L28 8Z' fill='none' stroke='%238A6818' stroke-width='1.2'/%3E%3Ccircle cx='28' cy='28' r='3.5' fill='%238A6818'/%3E%3C/svg%3E")`,
+                }}
+            />
+
+            <audio
+                ref={audioRef}
+                src="/audio/khmer-wedding-melody.m4a"
+                loop
+                preload="auto"
+            />
+
+            {/* Soft Botanical Corners */}
+            <BotanicalCornerTopRight />
+            <BotanicalCornerBottomLeft />
+
+            {/* Top Floating Language Switcher + Sound Toggle */}
+            <header className="sticky top-0 z-40 mx-auto flex max-w-5xl items-center justify-between px-3 pt-2.5 pb-1.5 sm:px-5">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#D4DFBE] bg-white/90 px-3 py-1.5 shadow-sm backdrop-blur-md">
+                    <button
+                        type="button"
                         onClick={() => setLang('km')}
+                        className={`text-xs font-bold transition-colors sm:text-sm ${
+                            lang === 'km'
+                                ? 'text-[#4E6132]'
+                                : 'text-stone-400 hover:text-stone-600'
+                        }`}
                     >
                         ខ្មែរ
-                    </Button>
-                    <Button
-                        variant={lang === 'en' ? 'default' : 'ghost'}
-                        size="sm"
-                        className="h-7 px-2.5 text-xs font-medium"
-                        onClick={() => setLang('en')}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setLang(lang === 'km' ? 'en' : 'km')}
+                        aria-label="Toggle language between Khmer and English"
+                        className="relative h-5 w-9 rounded-full bg-[#DCE4CA] p-0.5 transition-colors"
                     >
-                        English
-                    </Button>
+                        <span
+                            className={`block size-4 rounded-full bg-[#6E7E49] shadow-xs transition-transform duration-200 ${
+                                lang === 'en'
+                                    ? 'translate-x-4'
+                                    : 'translate-x-0'
+                            }`}
+                        />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setLang('en')}
+                        className={`text-xs font-bold transition-colors sm:text-sm ${
+                            lang === 'en'
+                                ? 'text-[#4E6132]'
+                                : 'text-stone-400 hover:text-stone-600'
+                        }`}
+                    >
+                        EN
+                    </button>
                 </div>
+
+                {/* Circular Blush-Pink Audio Button */}
+                <button
+                    type="button"
+                    onClick={toggleMusic}
+                    aria-label={isMusicPlaying ? t.musicPlaying : t.musicPaused}
+                    title={isMusicPlaying ? t.musicPlaying : t.musicPaused}
+                    className={`flex size-10 items-center justify-center rounded-full border shadow-sm backdrop-blur-md transition-all hover:scale-105 active:scale-95 ${
+                        isMusicPlaying
+                            ? 'border-rose-300 bg-rose-100/95 text-rose-600 ring-4 ring-rose-200/40'
+                            : 'border-rose-200/80 bg-rose-50/90 text-rose-500'
+                    }`}
+                >
+                    {isMusicPlaying ? (
+                        <Volume2 className="size-4.5 animate-pulse" />
+                    ) : (
+                        <VolumeX className="size-4.5" />
+                    )}
+                </button>
             </header>
 
-            {/* Hero Section */}
-            <section className="relative overflow-hidden px-4 py-16 text-center sm:py-24">
-                <div className="absolute inset-0 -z-10 opacity-30">
-                    <div className="absolute inset-0 bg-radial from-rose-200/60 via-amber-100/40 to-transparent" />
-                </div>
+            <main className="relative z-10 mx-auto max-w-5xl space-y-6 px-3 pt-1 sm:px-5">
+                {/* SECTION 1: Traditional Khmer Kbach Invitation Card */}
+                <section id="home" className="scroll-mt-14 text-center">
+                    <div className="relative rounded-3xl border border-[#D4DFBE] bg-white/70 px-4 py-6 shadow-[0_18px_45px_-18px_rgba(74,93,49,0.16)] backdrop-blur-xs sm:px-8 sm:py-7">
+                        {/* 4 Traditional Khmer Kbach Corner Ornaments */}
+                        <KhmerKbachCorner className="absolute top-1.5 left-1.5 size-11 sm:size-13" />
+                        <KhmerKbachCorner className="absolute top-1.5 right-1.5 size-11 scale-x-[-1] sm:size-13" />
+                        <KhmerKbachCorner className="absolute bottom-1.5 left-1.5 size-11 scale-y-[-1] sm:size-13" />
+                        <KhmerKbachCorner className="absolute right-1.5 bottom-1.5 size-11 scale-[-1] sm:size-13" />
 
-                <div className="mx-auto max-w-3xl space-y-6">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white/70 px-4 py-1.5 text-xs font-medium text-rose-700 shadow-xs backdrop-blur-sm">
-                        <Sparkles className="size-3.5 text-amber-500" />
-                        <span>{t.title}</span>
-                    </div>
+                        <div className="relative z-10 mx-auto max-w-2xl space-y-3.5">
+                            {/* Top Royal Khmer Lotus Crest */}
+                            <KhmerLotusCrest />
 
-                    <div className="space-y-3">
-                        <h1 className="font-serif text-3xl font-extrabold tracking-tight text-stone-900 sm:text-5xl md:text-6xl">
-                            {wedding.groom_name}
-                        </h1>
-                        <div className="font-serif text-2xl text-rose-600 italic sm:text-4xl">
-                            &amp;
-                        </div>
-                        <h1 className="font-serif text-3xl font-extrabold tracking-tight text-stone-900 sm:text-5xl md:text-6xl">
-                            {wedding.bride_name}
-                        </h1>
-                    </div>
-
-                    <p className="mx-auto max-w-xl text-sm leading-relaxed text-stone-600 sm:text-base">
-                        {t.inviteIntro}
-                    </p>
-
-                    {wedding.story && (
-                        <div className="mx-auto max-w-2xl rounded-2xl border border-stone-100 bg-white/80 p-6 text-sm text-stone-600 italic shadow-xs">
-                            "{wedding.story}"
-                        </div>
-                    )}
-
-                    {/* Wedding Date & Venue Callout */}
-                    <div className="flex flex-wrap items-center justify-center gap-4 pt-2 text-sm font-medium text-stone-700">
-                        <div className="flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-4 py-2 shadow-xs">
-                            <Calendar className="size-4 text-rose-500" />
-                            <span>
-                                {new Date(
-                                    wedding.wedding_date,
-                                ).toLocaleDateString(
-                                    lang === 'km' ? 'km-KH' : 'en-US',
-                                    {
-                                        weekday: 'long',
-                                        year: 'numeric',
-                                        month: 'long',
-                                        day: 'numeric',
-                                    },
-                                )}
-                            </span>
-                        </div>
-                        <div className="flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-4 py-2 shadow-xs">
-                            <MapPin className="size-4 text-rose-500" />
-                            <span>{wedding.location}</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Countdown Clock Section */}
-            <section className="border-y border-rose-100 bg-rose-50/60 px-4 py-10">
-                <div className="mx-auto max-w-xl space-y-4 text-center">
-                    <h2 className="text-sm font-semibold tracking-wider text-rose-700 uppercase">
-                        {t.countdownTitle}
-                    </h2>
-                    <div className="grid grid-cols-4 gap-2 sm:gap-4">
-                        {[
-                            { label: t.days, val: timeLeft.days },
-                            { label: t.hours, val: timeLeft.hours },
-                            { label: t.minutes, val: timeLeft.minutes },
-                            { label: t.seconds, val: timeLeft.seconds },
-                        ].map((time, idx) => (
-                            <div
-                                key={idx}
-                                className="rounded-2xl border border-rose-200 bg-white p-3 text-center shadow-xs sm:p-4"
-                            >
-                                <div className="font-mono text-2xl font-extrabold text-stone-900 sm:text-4xl">
-                                    {String(time.val).padStart(2, '0')}
-                                </div>
-                                <div className="text-[11px] font-medium tracking-wider text-stone-500 uppercase">
-                                    {time.label}
-                                </div>
+                            {/* Gold Calligraphy Formal Header */}
+                            <div className="space-y-1">
+                                <h2 className="font-moul text-lg leading-relaxed tracking-wide text-[#BA861E] sm:text-2xl">
+                                    {t.formalHeader}
+                                </h2>
+                                <KhmerKbachDivider />
                             </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
 
-            {/* Wedding Schedule Timeline */}
-            <section className="px-4 py-16">
-                <div className="mx-auto max-w-2xl space-y-8">
-                    <div className="space-y-2 text-center">
-                        <div className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-widest text-rose-600 uppercase">
-                            <Clock className="size-3.5" />
-                            <span>Timeline</span>
-                        </div>
-                        <h2 className="font-serif text-2xl font-bold sm:text-3xl">
-                            {t.scheduleTitle}
-                        </h2>
-                        <p className="text-xs text-stone-500 sm:text-sm">
-                            {t.scheduleSubtitle}
-                        </p>
-                    </div>
-
-                    <div className="relative ml-4 space-y-8 border-l-2 border-rose-200 pl-6 sm:ml-6">
-                        {schedules.map((item) => (
-                            <div key={item.id} className="group relative">
-                                <div className="absolute top-1 -left-[31px] size-3.5 rounded-full border-2 border-white bg-rose-500 shadow-xs" />
-                                <div className="space-y-1 rounded-xl border border-stone-200/80 bg-white p-4 shadow-xs transition hover:shadow-md sm:p-5">
-                                    <div className="inline-flex items-center gap-1 font-mono text-xs font-bold text-rose-600">
-                                        <Clock className="size-3" />
-                                        <span>
-                                            {item.start_time.substring(0, 5)}
-                                            {item.end_time
-                                                ? ` - ${item.end_time.substring(0, 5)}`
-                                                : ''}
-                                        </span>
-                                    </div>
-                                    <h3 className="text-base font-bold text-stone-900 sm:text-lg">
-                                        {item.title}
-                                    </h3>
-                                    {item.description && (
-                                        <p className="text-xs leading-relaxed text-stone-600 sm:text-sm">
-                                            {item.description}
-                                        </p>
-                                    )}
-                                    {item.location && (
-                                        <div className="flex items-center gap-1 pt-1 text-xs text-stone-500">
-                                            <MapPin className="size-3 text-rose-500" />
-                                            <span>{item.location}</span>
-                                        </div>
-                                    )}
-                                </div>
+                            {/* Couple Names */}
+                            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5">
+                                <span className="font-serif text-xl font-extrabold tracking-tight text-[#43552B] sm:text-3xl">
+                                    {wedding.groom_name}
+                                </span>
+                                <span className="font-moul text-base text-[#BA861E] sm:text-lg">
+                                    &amp;
+                                </span>
+                                <span className="font-serif text-xl font-extrabold tracking-tight text-[#43552B] sm:text-3xl">
+                                    {wedding.bride_name}
+                                </span>
                             </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
 
-            {/* Venue & Google Maps Section */}
-            <section className="border-y border-stone-200 bg-stone-100/80 px-4 py-16">
-                <div className="mx-auto max-w-2xl space-y-6 text-center">
-                    <div className="space-y-2">
-                        <div className="inline-flex items-center gap-1 text-xs font-semibold tracking-widest text-rose-600 uppercase">
-                            <MapPin className="size-3.5" />
-                            <span>Venue</span>
-                        </div>
-                        <h2 className="font-serif text-2xl font-bold sm:text-3xl">
-                            {t.venueTitle}
-                        </h2>
-                    </div>
-
-                    <Card className="overflow-hidden border-stone-200 shadow-sm">
-                        <CardContent className="space-y-4 p-6 sm:p-8">
-                            <h3 className="text-xl font-bold text-stone-900">
-                                {wedding.location}
-                            </h3>
-                            {wedding.venue_address && (
-                                <p className="mx-auto max-w-md text-sm text-stone-600">
-                                    {wedding.venue_address}
-                                </p>
-                            )}
-                            {wedding.contact_phone && (
-                                <p className="text-xs text-stone-500">
-                                    Tel: {wedding.contact_phone}
-                                </p>
-                            )}
-
-                            {wedding.venue_map_url && (
-                                <div className="pt-2">
-                                    <Button
-                                        asChild
-                                        className="gap-2 bg-rose-600 text-white shadow-sm hover:bg-rose-700"
-                                    >
-                                        <a
-                                            href={wedding.venue_map_url}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                        >
-                                            <MapPin className="size-4" />
-                                            {t.venueButton}
-                                        </a>
-                                    </Button>
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
-                </div>
-            </section>
-
-            {/* Photo Gallery Section */}
-            {gallery.length > 0 && (
-                <section className="px-4 py-16">
-                    <div className="mx-auto max-w-4xl space-y-8">
-                        <div className="space-y-2 text-center">
-                            <h2 className="font-serif text-2xl font-bold sm:text-3xl">
-                                {t.galleryTitle}
-                            </h2>
-                            <p className="text-xs text-stone-500 sm:text-sm">
-                                Moments of our journey
+                            {/* Formal Invitation Prose */}
+                            <p className="mx-auto max-w-xl text-sm leading-relaxed font-medium text-[#3A4A28] sm:text-base">
+                                {t.inviteIntro}
                             </p>
-                        </div>
 
-                        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
-                            {gallery.map((photo) => (
-                                <div
-                                    key={photo.id}
-                                    onClick={() =>
-                                        setLightboxImage(photo.image_path)
-                                    }
-                                    className="group relative aspect-4/3 cursor-pointer overflow-hidden rounded-xl bg-stone-200 shadow-xs"
+                            {/* Signature Antique-Gold Date Centerpiece */}
+                            <div className="mx-auto max-w-sm space-y-1.5 py-1">
+                                <div className="font-moul text-sm text-[#BA861E] sm:text-base">
+                                    {t.monthLabel}
+                                </div>
+
+                                <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4">
+                                    <div className="border-y border-[#C79833]/80 py-1 text-sm font-bold text-[#BA861E] sm:text-base">
+                                        {t.weekdayLabel}
+                                    </div>
+                                    <div className="font-moul px-2 text-3xl leading-none font-bold text-[#BA861E] sm:text-4xl">
+                                        {t.dayLabel}
+                                    </div>
+                                    <div className="border-y border-[#C79833]/80 py-1 text-sm font-bold text-[#BA861E] sm:text-base">
+                                        {t.timeLabel}
+                                    </div>
+                                </div>
+
+                                <div className="font-moul text-sm text-[#BA861E] sm:text-base">
+                                    {t.yearLabel}
+                                </div>
+                            </div>
+
+                            {/* Venue Paragraph with Gold Highlight */}
+                            <div className="mx-auto max-w-xl space-y-2 text-sm leading-relaxed text-[#3A4A28] sm:text-base">
+                                <p>
+                                    {t.venueSentencePrefix}{' '}
+                                    <span className="font-bold text-[#B58118]">
+                                        {wedding.location}
+                                    </span>
+                                    {wedding.venue_address && (
+                                        <>
+                                            {' '}
+                                            <span className="font-semibold text-[#B58118]">
+                                                ({wedding.venue_address})
+                                            </span>
+                                        </>
+                                    )}{' '}
+                                    {t.venueSentenceSuffix}
+                                </p>
+
+                                {wedding.story && (
+                                    <p className="rounded-xl border border-[#DCE4CA] bg-white/75 px-3.5 py-2 text-sm leading-relaxed text-[#4F6138] italic">
+                                        "{wedding.story}"
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* Ornamental Khmer Kbach Plaque Button ("Add to Calendar") */}
+                            <div className="pt-1">
+                                <button
+                                    type="button"
+                                    onClick={handleAddToCalendar}
+                                    className="group relative inline-flex items-center justify-center px-8 py-2.5 text-sm font-bold text-white transition-transform hover:scale-[1.03] active:scale-[0.98] sm:text-base"
                                 >
-                                    <img
-                                        src={photo.image_path}
-                                        alt={photo.caption || 'Wedding moment'}
-                                        className="size-full object-cover transition duration-300 group-hover:scale-105"
-                                    />
-                                    {photo.caption && (
-                                        <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/60 via-transparent to-transparent p-3 opacity-0 transition group-hover:opacity-100">
-                                            <p className="line-clamp-1 text-xs font-medium text-white">
-                                                {photo.caption}
-                                            </p>
-                                        </div>
-                                    )}
+                                    {/* Custom Khmer Kbach Pointed Plaque Silhouette */}
+                                    <svg
+                                        viewBox="0 0 320 56"
+                                        preserveAspectRatio="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        className="pointer-events-none absolute inset-0 size-full drop-shadow-md"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            d="M20 4H300C305 14 312 22 318 28C312 34 305 42 300 52H20C15 42 8 34 2 28C8 22 15 14 20 4Z"
+                                            fill="#8E9B71"
+                                            stroke="#D6DFC2"
+                                            strokeWidth="2"
+                                        />
+                                        <path
+                                            d="M25 9H295C299 17 305 23 310 28C305 33 299 39 295 47H25C21 39 15 33 10 28C15 23 21 17 25 9Z"
+                                            fill="none"
+                                            stroke="#F5F7F0"
+                                            strokeOpacity="0.65"
+                                            strokeWidth="1"
+                                            strokeDasharray="3 2"
+                                        />
+                                    </svg>
+                                    <span className="relative z-10 inline-flex items-center gap-2">
+                                        <CalendarPlus className="size-4" />
+                                        <span>{t.addCalendar}</span>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* SECTION 2: Countdown Timer */}
+                <section id="countdown" className="scroll-mt-14 text-center">
+                    <div className="space-y-3">
+                        <div className="space-y-1">
+                            <h2 className="font-moul text-base text-[#BA861E] sm:text-lg">
+                                {t.countdownTitle}
+                            </h2>
+                            <KhmerKbachDivider />
+                        </div>
+                        <div className="grid grid-cols-4 gap-2 sm:gap-3">
+                            {[
+                                { label: t.days, val: timeLeft.days },
+                                { label: t.hours, val: timeLeft.hours },
+                                { label: t.minutes, val: timeLeft.minutes },
+                                { label: t.seconds, val: timeLeft.seconds },
+                            ].map((item, idx) => (
+                                <div
+                                    key={idx}
+                                    className="rounded-2xl border border-[#D4DFBE] bg-white/85 p-2.5 shadow-xs backdrop-blur-xs sm:p-3.5"
+                                >
+                                    <div className="font-mono text-xl font-extrabold text-[#43552B] tabular-nums sm:text-3xl">
+                                        {lang === 'km'
+                                            ? toKhmerDigits(
+                                                  String(item.val).padStart(
+                                                      2,
+                                                      '0',
+                                                  ),
+                                              )
+                                            : String(item.val).padStart(2, '0')}
+                                    </div>
+                                    <div className="mt-0.5 text-xs font-semibold text-[#7A895F] sm:text-sm">
+                                        {item.label}
+                                    </div>
                                 </div>
                             ))}
                         </div>
                     </div>
                 </section>
-            )}
 
-            {/* Lightbox Dialog */}
-            <Dialog
-                open={!!lightboxImage}
-                onOpenChange={() => setLightboxImage(null)}
-            >
-                <DialogContent className="max-w-3xl border-none bg-black/95 p-1">
-                    {lightboxImage && (
-                        <div className="relative">
-                            <button
-                                type="button"
-                                onClick={() => setLightboxImage(null)}
-                                className="absolute top-2 right-2 z-10 rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80"
-                            >
-                                <X className="size-5" />
-                            </button>
-                            <img
-                                src={lightboxImage}
-                                alt="Expanded view"
-                                className="max-h-[80vh] w-full rounded-md object-contain"
-                            />
-                        </div>
-                    )}
-                </DialogContent>
-            </Dialog>
+                {/* Two-Column Balanced Grid on Desktop: Schedule+Venue | RSVP */}
+                <div className="grid items-start gap-6 lg:grid-cols-12">
+                    <div className="space-y-6 lg:col-span-6">
+                        {/* SECTION 3: Wedding Schedule Timeline */}
+                        <section
+                            id="schedule"
+                            className="scroll-mt-14 space-y-4"
+                        >
+                            <div className="space-y-1 text-center">
+                                <h2 className="font-moul text-base text-[#BA861E] sm:text-lg">
+                                    {t.scheduleTitle}
+                                </h2>
+                                <p className="text-xs leading-relaxed text-[#57693E] sm:text-sm">
+                                    {t.scheduleSubtitle}
+                                </p>
+                                <KhmerKbachDivider />
+                            </div>
 
-            {/* RSVP Form Section */}
-            <section
-                id="rsvp"
-                className="border-t border-rose-100 bg-gradient-to-b from-rose-50/50 to-white px-4 py-16"
-            >
-                <div className="mx-auto max-w-xl space-y-8">
-                    <div className="space-y-2 text-center">
-                        <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700">
-                            <Send className="size-3" />
-                            <span>RSVP</span>
-                        </div>
-                        <h2 className="font-serif text-2xl font-bold sm:text-3xl">
-                            {t.rsvpTitle}
-                        </h2>
-                        <p className="mx-auto max-w-md text-xs text-stone-600 sm:text-sm">
-                            {t.rsvpSubtitle}
-                        </p>
+                            <div className="relative ml-2.5 space-y-3 border-l-2 border-[#C7D2AF] pl-5 sm:ml-4">
+                                {schedules.map((item) => (
+                                    <div key={item.id} className="relative">
+                                        <div className="absolute top-3.5 -left-[27px] size-3 rounded-full border-2 border-white bg-[#B88620] shadow-xs" />
+                                        <div className="space-y-1 rounded-2xl border border-[#DCE4CA] bg-white/85 p-3.5 shadow-xs backdrop-blur-xs transition hover:shadow-md">
+                                            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF3E4] px-2.5 py-0.5 font-mono text-xs font-bold text-[#5A6C39]">
+                                                <Clock className="size-3" />
+                                                <span>
+                                                    {item.start_time.substring(
+                                                        0,
+                                                        5,
+                                                    )}
+                                                    {item.end_time
+                                                        ? ` - ${item.end_time.substring(0, 5)}`
+                                                        : ''}
+                                                </span>
+                                            </div>
+                                            <h3 className="pt-0.5 text-sm font-bold text-[#3A4A28] sm:text-base">
+                                                {item.title}
+                                            </h3>
+                                            {item.description && (
+                                                <p className="text-xs leading-relaxed text-[#5D6E45] sm:text-sm">
+                                                    {item.description}
+                                                </p>
+                                            )}
+                                            {item.location && (
+                                                <div className="flex items-center gap-1 text-xs font-medium text-[#B58118]">
+                                                    <MapPin className="size-3.5 shrink-0" />
+                                                    <span>{item.location}</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+
+                        {/* SECTION 4: Venue & Map */}
+                        <section id="venue" className="scroll-mt-14">
+                            <div className="relative space-y-3 rounded-3xl border border-[#D4DFBE] bg-white/85 p-5 text-center shadow-xs backdrop-blur-xs sm:p-6">
+                                <KhmerKbachCorner className="absolute top-1.5 left-1.5 size-9 sm:size-10" />
+                                <KhmerKbachCorner className="absolute top-1.5 right-1.5 size-9 scale-x-[-1] sm:size-10" />
+
+                                <h2 className="font-moul text-base text-[#BA861E] sm:text-lg">
+                                    {t.venueTitle}
+                                </h2>
+                                <KhmerKbachDivider />
+                                <div className="space-y-1">
+                                    <p className="text-base font-bold text-[#3A4A28] sm:text-lg">
+                                        {wedding.location}
+                                    </p>
+                                    {wedding.venue_address && (
+                                        <p className="mx-auto max-w-md text-xs leading-relaxed text-[#5D6E45] sm:text-sm">
+                                            {wedding.venue_address}
+                                        </p>
+                                    )}
+                                </div>
+                                {wedding.venue_map_url && (
+                                    <div className="pt-1">
+                                        <Button
+                                            asChild
+                                            size="sm"
+                                            className="rounded-full bg-[#6E7E49] px-5 text-white shadow-sm hover:bg-[#5E6D3D]"
+                                        >
+                                            <a
+                                                href={wedding.venue_map_url}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                            >
+                                                <MapPin className="mr-1.5 size-4" />
+                                                {t.venueButton}
+                                            </a>
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
+                        </section>
                     </div>
 
-                    {recentlySuccessful ? (
-                        <Card className="border-emerald-200 bg-emerald-50/40 p-8 text-center">
-                            <CheckCircle2 className="mx-auto mb-3 size-12 text-emerald-600" />
-                            <h3 className="text-lg font-bold text-emerald-900">
-                                {lang === 'km' ? 'សូមអរគុណ!' : 'Thank you!'}
-                            </h3>
-                            <p className="mt-1 text-sm text-emerald-800">
-                                {t.rsvpSuccess}
-                            </p>
-                        </Card>
-                    ) : (
-                        <Card className="border-stone-200 shadow-md">
-                            <CardContent className="p-6 sm:p-8">
-                                <form
-                                    onSubmit={handleRsvpSubmit}
-                                    className="space-y-5"
+                    <div className="space-y-6 lg:col-span-6">
+                        {/* SECTION 6: RSVP Form */}
+                        <section id="rsvp" className="scroll-mt-14 space-y-4">
+                            <div className="space-y-1 text-center">
+                                <h2 className="font-moul text-base text-[#BA861E] sm:text-lg">
+                                    {t.rsvpTitle}
+                                </h2>
+                                <p className="mx-auto max-w-md text-xs leading-relaxed text-[#57693E] sm:text-sm">
+                                    {t.rsvpSubtitle}
+                                </p>
+                                <KhmerKbachDivider />
+                            </div>
+
+                            {recentlySuccessful ? (
+                                <Card className="gap-0 rounded-3xl border-[#B5C693] bg-[#EEF3E4]/80 py-0 text-center shadow-xs">
+                                    <CardContent className="p-6">
+                                        <CheckCircle2 className="mx-auto mb-2 size-11 text-[#6E7E49]" />
+                                        <h3 className="text-base font-bold text-[#3A4A28]">
+                                            {t.rsvpSuccess}
+                                        </h3>
+                                    </CardContent>
+                                </Card>
+                            ) : (
+                                <Card className="gap-0 rounded-3xl border-[#D4DFBE] bg-white/90 py-0 shadow-sm backdrop-blur-xs">
+                                    <CardContent className="p-4 sm:p-5">
+                                        <form
+                                            onSubmit={handleRsvpSubmit}
+                                            className="space-y-3.5"
+                                        >
+                                            <div className="space-y-1">
+                                                <Label
+                                                    htmlFor="rsvp_full_name"
+                                                    className="text-sm font-semibold text-[#3A4A28]"
+                                                >
+                                                    {t.fullName} *
+                                                </Label>
+                                                <Input
+                                                    id="rsvp_full_name"
+                                                    value={data.full_name}
+                                                    onChange={(e) =>
+                                                        setData(
+                                                            'full_name',
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    placeholder="e.g. សុខ សំណាង (Sok Samnang)"
+                                                    className="h-10 rounded-xl border-[#DCE4CA] bg-[#FAFBF7]"
+                                                    required
+                                                />
+                                                {errors.full_name && (
+                                                    <p className="text-xs text-destructive">
+                                                        {errors.full_name}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <div className="grid gap-3 sm:grid-cols-2">
+                                                <div className="space-y-1">
+                                                    <Label
+                                                        htmlFor="rsvp_phone"
+                                                        className="text-sm font-semibold text-[#3A4A28]"
+                                                    >
+                                                        {t.phone}
+                                                    </Label>
+                                                    <Input
+                                                        id="rsvp_phone"
+                                                        value={data.phone}
+                                                        onChange={(e) =>
+                                                            setData(
+                                                                'phone',
+                                                                e.target.value,
+                                                            )
+                                                        }
+                                                        placeholder="012 345 678"
+                                                        className="h-10 rounded-xl border-[#DCE4CA] bg-[#FAFBF7]"
+                                                    />
+                                                </div>
+
+                                                <div className="space-y-1">
+                                                    <Label
+                                                        htmlFor="rsvp_invite_code"
+                                                        className="text-sm font-semibold text-[#3A4A28]"
+                                                    >
+                                                        {t.inviteCode}
+                                                    </Label>
+                                                    <Input
+                                                        id="rsvp_invite_code"
+                                                        value={
+                                                            data.invitation_code
+                                                        }
+                                                        onChange={(e) =>
+                                                            setData(
+                                                                'invitation_code',
+                                                                e.target.value.toUpperCase(),
+                                                            )
+                                                        }
+                                                        placeholder="e.g. AB12CD"
+                                                        className="h-10 rounded-xl border-[#DCE4CA] bg-[#FAFBF7]"
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className="space-y-1.5">
+                                                <Label className="text-sm font-semibold text-[#3A4A28]">
+                                                    {t.attendancePrompt} *
+                                                </Label>
+                                                <div className="grid grid-cols-2 gap-2.5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setData(
+                                                                'attendance_status',
+                                                                'confirmed',
+                                                            )
+                                                        }
+                                                        className={`rounded-xl border px-3 py-2 text-sm font-semibold transition ${
+                                                            data.attendance_status ===
+                                                            'confirmed'
+                                                                ? 'border-[#6E7E49] bg-[#EEF3E4] text-[#43552B] ring-2 ring-[#6E7E49]/20'
+                                                                : 'border-[#DCE4CA] bg-[#FAFBF7] text-[#5D6E45] hover:bg-white'
+                                                        }`}
+                                                    >
+                                                        ✓ {t.attendingYes}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setData(
+                                                                'attendance_status',
+                                                                'declined',
+                                                            )
+                                                        }
+                                                        className={`rounded-xl border px-3 py-2 text-sm font-semibold transition ${
+                                                            data.attendance_status ===
+                                                            'declined'
+                                                                ? 'border-rose-400 bg-rose-50 text-rose-700 ring-2 ring-rose-500/20'
+                                                                : 'border-[#DCE4CA] bg-[#FAFBF7] text-[#5D6E45] hover:bg-white'
+                                                        }`}
+                                                    >
+                                                        ✕ {t.attendingNo}
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            {data.attendance_status ===
+                                                'confirmed' && (
+                                                <div className="space-y-1">
+                                                    <Label
+                                                        htmlFor="rsvp_guest_count"
+                                                        className="text-sm font-semibold text-[#3A4A28]"
+                                                    >
+                                                        {t.guestCount}
+                                                    </Label>
+                                                    <Input
+                                                        id="rsvp_guest_count"
+                                                        type="number"
+                                                        min={1}
+                                                        max={20}
+                                                        value={data.guest_count}
+                                                        onChange={(e) =>
+                                                            setData(
+                                                                'guest_count',
+                                                                Number(
+                                                                    e.target
+                                                                        .value,
+                                                                ),
+                                                            )
+                                                        }
+                                                        className="h-10 rounded-xl border-[#DCE4CA] bg-[#FAFBF7]"
+                                                    />
+                                                </div>
+                                            )}
+
+                                            <div className="space-y-1">
+                                                <Label
+                                                    htmlFor="rsvp_wishes"
+                                                    className="text-sm font-semibold text-[#3A4A28]"
+                                                >
+                                                    {t.wishes}
+                                                </Label>
+                                                <textarea
+                                                    id="rsvp_wishes"
+                                                    rows={2}
+                                                    value={data.wishes}
+                                                    onChange={(e) =>
+                                                        setData(
+                                                            'wishes',
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    placeholder="..."
+                                                    className="w-full rounded-xl border border-[#DCE4CA] bg-[#FAFBF7] px-3 py-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-[#6E7E49] focus-visible:outline-none"
+                                                />
+                                            </div>
+
+                                            <Button
+                                                type="submit"
+                                                disabled={processing}
+                                                className="h-10 w-full rounded-full bg-[#6E7E49] text-sm font-bold text-white shadow-sm hover:bg-[#5E6D3D] sm:text-base"
+                                            >
+                                                <Send className="mr-1.5 size-4" />
+                                                {processing
+                                                    ? t.submitting
+                                                    : t.submitRsvp}
+                                            </Button>
+                                        </form>
+                                    </CardContent>
+                                </Card>
+                            )}
+                        </section>
+                    </div>
+                </div>
+
+                {/* SECTION 5: Photo Gallery */}
+                {gallery.length > 0 && (
+                    <section id="gallery" className="scroll-mt-14 space-y-4">
+                        <div className="space-y-1 text-center">
+                            <h2 className="font-moul text-base text-[#BA861E] sm:text-lg">
+                                {t.galleryTitle}
+                            </h2>
+                            <KhmerKbachDivider />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                            {gallery.map((photo) => (
+                                <button
+                                    key={photo.id}
+                                    type="button"
+                                    onClick={() =>
+                                        setLightboxImage(photo.image_path)
+                                    }
+                                    className="group relative aspect-square overflow-hidden rounded-2xl border border-[#D4DFBE] bg-white shadow-xs transition hover:shadow-md"
                                 >
-                                    <div className="space-y-1.5">
-                                        <Label htmlFor="rsvp_full_name">
-                                            {t.fullName}{' '}
-                                            <span className="text-rose-500">
-                                                *
-                                            </span>
-                                        </Label>
-                                        <Input
-                                            id="rsvp_full_name"
-                                            value={data.full_name}
-                                            onChange={(e) =>
-                                                setData(
-                                                    'full_name',
-                                                    e.target.value,
-                                                )
+                                    <img
+                                        src={photo.image_path}
+                                        alt={photo.caption || 'Wedding memory'}
+                                        className="size-full object-cover transition duration-500 group-hover:scale-105"
+                                    />
+                                </button>
+                            ))}
+                        </div>
+
+                        <Dialog
+                            open={!!lightboxImage}
+                            onOpenChange={() => setLightboxImage(null)}
+                        >
+                            <DialogContent className="max-w-3xl border-none bg-black/90 p-2 text-white">
+                                {lightboxImage && (
+                                    <div className="relative">
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setLightboxImage(null)
                                             }
-                                            placeholder="Your name"
-                                            required
-                                        />
-                                        {errors.full_name && (
-                                            <p className="text-xs text-destructive">
-                                                {errors.full_name}
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    <div className="grid gap-4 sm:grid-cols-2">
-                                        <div className="space-y-1.5">
-                                            <Label htmlFor="rsvp_phone">
-                                                {t.phone}
-                                            </Label>
-                                            <Input
-                                                id="rsvp_phone"
-                                                value={data.phone}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'phone',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder="012 345 678"
-                                            />
-                                        </div>
-
-                                        <div className="space-y-1.5">
-                                            <Label htmlFor="rsvp_invite_code">
-                                                {t.inviteCode}
-                                            </Label>
-                                            <Input
-                                                id="rsvp_invite_code"
-                                                value={data.invitation_code}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'invitation_code',
-                                                        e.target.value.toUpperCase(),
-                                                    )
-                                                }
-                                                placeholder="e.g. AB12CD"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {/* Attendance status choice */}
-                                    <div className="space-y-2">
-                                        <Label>{t.attendancePrompt} *</Label>
-                                        <div className="grid grid-cols-2 gap-3">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setData(
-                                                        'attendance_status',
-                                                        'confirmed',
-                                                    )
-                                                }
-                                                className={`rounded-xl border p-3 text-center text-xs font-semibold transition sm:text-sm ${
-                                                    data.attendance_status ===
-                                                    'confirmed'
-                                                        ? 'border-emerald-600 bg-emerald-50 text-emerald-800 shadow-xs'
-                                                        : 'border-stone-200 bg-white hover:bg-stone-50'
-                                                }`}
-                                            >
-                                                {t.attendingYes}
-                                            </button>
-
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setData(
-                                                        'attendance_status',
-                                                        'declined',
-                                                    )
-                                                }
-                                                className={`rounded-xl border p-3 text-center text-xs font-semibold transition sm:text-sm ${
-                                                    data.attendance_status ===
-                                                    'declined'
-                                                        ? 'border-rose-600 bg-rose-50 text-rose-800 shadow-xs'
-                                                        : 'border-stone-200 bg-white hover:bg-stone-50'
-                                                }`}
-                                            >
-                                                {t.attendingNo}
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    {data.attendance_status === 'confirmed' && (
-                                        <div className="space-y-1.5">
-                                            <Label htmlFor="rsvp_guest_count">
-                                                {t.guestCount}
-                                            </Label>
-                                            <Input
-                                                id="rsvp_guest_count"
-                                                type="number"
-                                                min={1}
-                                                max={10}
-                                                value={data.guest_count}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'guest_count',
-                                                        Number(e.target.value),
-                                                    )
-                                                }
-                                                required
-                                            />
-                                        </div>
-                                    )}
-
-                                    <div className="space-y-1.5">
-                                        <Label htmlFor="rsvp_wishes">
-                                            {t.wishes}
-                                        </Label>
-                                        <textarea
-                                            id="rsvp_wishes"
-                                            rows={3}
-                                            value={data.wishes}
-                                            onChange={(e) =>
-                                                setData(
-                                                    'wishes',
-                                                    e.target.value,
-                                                )
-                                            }
-                                            className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-                                            placeholder="Write your wishes for the new couple..."
+                                            className="absolute top-2 right-2 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/80"
+                                        >
+                                            <X className="size-5" />
+                                        </button>
+                                        <img
+                                            src={lightboxImage}
+                                            alt="Pre-wedding preview"
+                                            className="max-h-[85vh] w-full rounded-lg object-contain"
                                         />
                                     </div>
+                                )}
+                            </DialogContent>
+                        </Dialog>
+                    </section>
+                )}
 
-                                    <Button
-                                        type="submit"
-                                        disabled={processing}
-                                        className="w-full bg-rose-600 py-2.5 font-semibold text-white shadow-sm hover:bg-rose-700"
-                                    >
-                                        {processing
-                                            ? t.submitting
-                                            : t.submitRsvp}
-                                    </Button>
-                                </form>
-                            </CardContent>
-                        </Card>
-                    )}
-                </div>
-            </section>
+                {/* Footer */}
+                <footer className="space-y-1.5 pt-1 pb-2 text-center text-xs text-[#6B7A52]">
+                    <KhmerKbachDivider />
+                    <p className="text-sm font-medium text-[#4E6132]">
+                        {t.footerText}
+                    </p>
+                    <p className="font-serif text-base font-bold text-[#B58118]">
+                        {wedding.groom_name} &amp; {wedding.bride_name}
+                    </p>
+                </footer>
+            </main>
 
-            {/* Footer */}
-            <footer className="border-t border-stone-200 px-4 py-12 text-center text-xs text-stone-500">
-                <div className="mb-2 flex items-center justify-center gap-1.5 text-rose-500">
-                    <Heart className="size-4 fill-rose-500" />
-                </div>
-                <p className="mb-1 font-serif text-sm text-stone-700 italic">
-                    {t.footerText}
-                </p>
-                <p className="font-semibold">
-                    {wedding.groom_name} &amp; {wedding.bride_name}
-                </p>
-                <div className="mt-4 text-xs text-stone-400">
-                    Wedding Management System • Academic Capstone Project
-                </div>
-            </footer>
+            {/* Bottom Floating Navigation Dock + Scroll-to-Top Button */}
+            <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 mx-auto flex max-w-2xl items-center justify-center gap-3 px-4">
+                <nav
+                    aria-label="Invitation sections"
+                    className="pointer-events-auto flex items-center gap-1 rounded-full border border-[#DCE4CA] bg-white/95 px-2.5 py-1.5 shadow-xl shadow-[#3A4A28]/10 backdrop-blur-md sm:gap-2"
+                >
+                    {dockItems.map((item) => {
+                        const Icon = item.icon;
+                        const isActive = activeDock === item.id;
+                        const isGalleryHidden =
+                            item.id === 'gallery' && gallery.length === 0;
+                        if (isGalleryHidden) {
+                            return null;
+                        }
+
+                        return (
+                            <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => {
+                                    if (item.id === 'qr') {
+                                        setIsInfoOpen(true);
+                                    } else {
+                                        scrollToSection(item.id);
+                                    }
+                                }}
+                                aria-label={item.label}
+                                title={item.label}
+                                className={`relative flex size-10 items-center justify-center rounded-full transition-all ${
+                                    isActive
+                                        ? 'bg-[#6E7E49] text-white shadow-sm'
+                                        : 'text-[#57693E] hover:bg-[#EEF3E4]'
+                                }`}
+                            >
+                                <Icon className="size-4.5" />
+                                {isActive && (
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-white bg-[#6E7E49]"
+                                    />
+                                )}
+                            </button>
+                        );
+                    })}
+                </nav>
+
+                <button
+                    type="button"
+                    onClick={scrollToTop}
+                    aria-label="Scroll to top"
+                    className="pointer-events-auto flex size-11 shrink-0 items-center justify-center rounded-full bg-[#6E7E49] text-white shadow-lg shadow-[#3A4A28]/20 transition hover:scale-105 hover:bg-[#5E6D3D] active:scale-95"
+                >
+                    <ChevronsUp className="size-5" />
+                </button>
+            </div>
+
+            {/* Share / Contact Modal */}
+            <Dialog open={isInfoOpen} onOpenChange={setIsInfoOpen}>
+                <DialogContent className="rounded-3xl border-[#DCE4CA] bg-[#FAFBF7] sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle className="font-moul text-lg text-[#BA861E]">
+                            {t.shareTitle}
+                        </DialogTitle>
+                        <DialogDescription className="text-sm text-[#57693E]">
+                            {t.shareDesc}
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-4 pt-2">
+                        {wedding.contact_phone && (
+                            <div className="flex items-center gap-3 rounded-2xl border border-[#DCE4CA] bg-white p-3.5 text-sm text-[#3A4A28]">
+                                <Phone className="size-4 shrink-0 text-[#6E7E49]" />
+                                <span className="font-semibold">
+                                    {wedding.contact_phone}
+                                </span>
+                            </div>
+                        )}
+
+                        <Button
+                            type="button"
+                            onClick={handleCopyInvitationUrl}
+                            className="h-11 w-full rounded-full bg-[#6E7E49] text-white hover:bg-[#5E6D3D]"
+                        >
+                            {copiedLink ? (
+                                <Check className="mr-2 size-4" />
+                            ) : (
+                                <Copy className="mr-2 size-4" />
+                            )}
+                            {copiedLink ? t.copied : t.copyLink}
+                        </Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

@@ -147,6 +147,10 @@
     }
 }
 
+.font-moul {
+    font-family: 'Moul', 'Playfair Display', 'Kantumruy Pro', Georgia, serif;
+}
+
 @keyframes khmer-bg-drift {
     0% {
         transform: scale(1) translate3d(0, 0, 0);

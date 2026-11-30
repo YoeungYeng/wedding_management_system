@@ -648,7 +648,7 @@ export default function Invitation({
         wedding.banner_image ||
         gallery[0]?.image_path ||
         '/images/khmer-wedding-login-bg.jpg';
-
+   
     const desktopNavItems = dockItems.filter(
         (item) =>
             item.id !== 'qr' &&

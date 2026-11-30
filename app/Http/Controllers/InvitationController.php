@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Gallery;
 use App\Models\Schedule;
 use App\Models\Wedding;
+use App\Models\WeddingTrack;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -39,10 +40,30 @@ class InvitationController extends Controller
             ->orderBy('sort_order')
             ->get();
 
+        $hasTracks = WeddingTrack::where('wedding_id', $wedding->id)->exists();
+        $defaultAudio = file_exists(public_path('audio/plengka.mp3'))
+            ? '/audio/plengka.mp3'
+            : '/audio/khmer-wedding-melody.m4a';
+
+        $activeTrack = $hasTracks
+            ? WeddingTrack::where('wedding_id', $wedding->id)
+                ->where('is_active', true)
+                ->latest()
+                ->first(['id', 'title', 'artist', 'audio_path', 'autoplay', 'volume'])
+            : [
+                'id' => 0,
+                'title' => 'ភ្លេងការប្រពៃណីខ្មែរ (Pleng Ka)',
+                'artist' => 'Traditional Khmer Orchestra',
+                'audio_path' => $defaultAudio,
+                'autoplay' => true,
+                'volume' => 55,
+            ];
+
         return Inertia::render('invitation', [
             'wedding' => $wedding,
             'schedules' => $schedules,
             'gallery' => $gallery,
+            'activeTrack' => $activeTrack,
         ]);
     }
 }

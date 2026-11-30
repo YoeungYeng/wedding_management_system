@@ -10,6 +10,7 @@ use App\Models\Rsvp;
 use App\Models\Schedule;
 use App\Models\User;
 use App\Models\Wedding;
+use App\Models\WeddingTrack;
 use Carbon\Carbon;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -384,5 +385,30 @@ class DatabaseSeeder extends Seeder
                 array_merge($gPhoto, ['wedding_id' => $wedding->id])
             );
         }
+
+        // 7. Create Default Wedding Music Tracks
+        if (file_exists(public_path('audio/plengka.mp3'))) {
+            WeddingTrack::firstOrCreate(
+                ['wedding_id' => $wedding->id, 'audio_path' => '/audio/plengka.mp3'],
+                [
+                    'title' => 'ភ្លេងការប្រពៃណីខ្មែរ (Pleng Ka)',
+                    'artist' => 'Traditional Khmer Orchestra',
+                    'is_active' => true,
+                    'autoplay' => true,
+                    'volume' => 55,
+                ]
+            );
+        }
+
+        WeddingTrack::firstOrCreate(
+            ['wedding_id' => $wedding->id, 'audio_path' => '/audio/khmer-wedding-melody.m4a'],
+            [
+                'title' => 'ភ្លេងមեղមប្រពៃណីខ្មែរ (Instrumental Melody)',
+                'artist' => 'Default Ceremony Orchestra',
+                'is_active' => ! file_exists(public_path('audio/plengka.mp3')),
+                'autoplay' => true,
+                'volume' => 55,
+            ]
+        );
     }
 }

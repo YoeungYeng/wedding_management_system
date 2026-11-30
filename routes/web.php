@@ -11,6 +11,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\RsvpController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\WeddingController;
+use App\Http\Controllers\WeddingMusicController;
 use Illuminate\Support\Facades\Route;
 
 // Public Invitation Routes
@@ -45,6 +46,13 @@ Route::middleware(['auth'])->group(function () {
     // Photo Gallery
     Route::resource('gallery', GalleryController::class)->except(['create', 'show', 'edit']);
     Route::patch('/gallery/{gallery}/toggle-approval', [GalleryController::class, 'toggleApproval'])->name('gallery.toggle-approval');
+
+    // Wedding Music
+    Route::get('/music', [WeddingMusicController::class, 'index'])->name('music.index');
+    Route::post('/music', [WeddingMusicController::class, 'store'])->name('music.store');
+    Route::put('/music/{track}', [WeddingMusicController::class, 'update'])->name('music.update');
+    Route::patch('/music/{track}/activate', [WeddingMusicController::class, 'activate'])->name('music.activate');
+    Route::delete('/music/{track}', [WeddingMusicController::class, 'destroy'])->name('music.destroy');
 
     // Reports
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');

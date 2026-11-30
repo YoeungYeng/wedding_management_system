@@ -31,12 +31,13 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { GalleryItem, Schedule, Wedding } from '@/types';
+import type { GalleryItem, Schedule, Wedding, WeddingTrack } from '@/types';
 
 interface InvitationProps {
     wedding: Wedding;
     schedules: Schedule[];
     gallery: GalleryItem[];
+    activeTrack?: WeddingTrack | null;
 }
 
 const KHMER_DIGITS = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
@@ -332,6 +333,7 @@ export default function Invitation({
     wedding,
     schedules,
     gallery,
+    activeTrack,
 }: InvitationProps) {
     const [lang, setLang] = useState<'km' | 'en'>('km');
     const [activeDock, setActiveDock] = useState<string>('home');
@@ -345,9 +347,19 @@ export default function Invitation({
     // Wedding background music with browser-safe first-interaction unlock
     useEffect(() => {
         const audio = audioRef.current;
-        if (!audio) return;
+        if (!audio || !activeTrack) {
+            setIsMusicPlaying(false);
+            return;
+        }
 
-        audio.volume = 0.55;
+        audio.volume = Math.max(
+            0,
+            Math.min(1, (activeTrack.volume ?? 55) / 100),
+        );
+
+        if (!activeTrack.autoplay) {
+            return;
+        }
 
         const tryPlay = () => {
             if (userPausedRef.current) return;
@@ -383,7 +395,7 @@ export default function Invitation({
             window.removeEventListener('keydown', handleFirstInteraction);
             audio.pause();
         };
-    }, []);
+    }, [activeTrack]);
 
     const toggleMusic = () => {
         const audio = audioRef.current;
@@ -648,7 +660,7 @@ export default function Invitation({
         wedding.banner_image ||
         gallery[0]?.image_path ||
         '/images/khmer-wedding-login-bg.jpg';
-   
+
     const desktopNavItems = dockItems.filter(
         (item) =>
             item.id !== 'qr' &&
@@ -676,12 +688,14 @@ export default function Invitation({
                 }}
             />
 
-            <audio
-                ref={audioRef}
-                src="/audio/plengka.mp3"
-                loop
-                preload="auto"
-            />
+            {activeTrack && (
+                <audio
+                    ref={audioRef}
+                    src={activeTrack.audio_path}
+                    loop
+                    preload="auto"
+                />
+            )}
 
             {/* Soft Botanical Corners */}
             <BotanicalCornerTopRight />
@@ -767,28 +781,34 @@ export default function Invitation({
                         <span>Share</span>
                     </button>
 
-                    <button
-                        type="button"
-                        onClick={toggleMusic}
-                        aria-label={
-                            isMusicPlaying ? t.musicPlaying : t.musicPaused
-                        }
-                        title={isMusicPlaying ? t.musicPlaying : t.musicPaused}
-                        className={`flex h-10 items-center justify-center gap-2 rounded-full border px-2.5 shadow-sm backdrop-blur-md transition-all hover:scale-105 active:scale-95 md:px-3.5 ${
-                            isMusicPlaying
-                                ? 'border-rose-300 bg-rose-100/95 text-rose-600 ring-4 ring-rose-200/40'
-                                : 'border-rose-200/80 bg-rose-50/90 text-rose-500'
-                        }`}
-                    >
-                        {isMusicPlaying ? (
-                            <Volume2 className="size-4.5 animate-pulse" />
-                        ) : (
-                            <VolumeX className="size-4.5" />
-                        )}
-                        <span className="hidden text-xs font-semibold md:inline">
-                            {isMusicPlaying ? t.musicPlaying : t.musicPaused}
-                        </span>
-                    </button>
+                    {activeTrack && (
+                        <button
+                            type="button"
+                            onClick={toggleMusic}
+                            aria-label={
+                                isMusicPlaying ? t.musicPlaying : t.musicPaused
+                            }
+                            title={`${activeTrack.title} — ${
+                                isMusicPlaying ? t.musicPlaying : t.musicPaused
+                            }`}
+                            className={`flex h-10 items-center justify-center gap-2 rounded-full border px-2.5 shadow-sm backdrop-blur-md transition-all hover:scale-105 active:scale-95 md:px-3.5 ${
+                                isMusicPlaying
+                                    ? 'border-rose-300 bg-rose-100/95 text-rose-600 ring-4 ring-rose-200/40'
+                                    : 'border-rose-200/80 bg-rose-50/90 text-rose-500'
+                            }`}
+                        >
+                            {isMusicPlaying ? (
+                                <Volume2 className="size-4.5 animate-pulse" />
+                            ) : (
+                                <VolumeX className="size-4.5" />
+                            )}
+                            <span className="hidden text-xs font-semibold md:inline">
+                                {isMusicPlaying
+                                    ? t.musicPlaying
+                                    : t.musicPaused}
+                            </span>
+                        </button>
+                    )}
                 </div>
             </header>
 

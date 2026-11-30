@@ -87,6 +87,18 @@ export interface GalleryItem {
     created_at?: string;
 }
 
+export interface WeddingTrack {
+    id: number;
+    wedding_id?: number;
+    title: string;
+    artist: string | null;
+    audio_path: string;
+    is_active?: boolean;
+    autoplay: boolean;
+    volume: number;
+    created_at?: string;
+}
+
 export interface Permission {
     id: number;
     name: string;
@@ -112,5 +124,3 @@ export interface RoleUser {
     role_id: number | null;
     role_label: string;
 }
-
-

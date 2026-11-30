@@ -7,6 +7,7 @@ use App\Models\Guest;
 use App\Models\Rsvp;
 use App\Models\User;
 use App\Models\Wedding;
+use App\Models\WeddingTrack;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -212,4 +213,63 @@ test('admin can view wedding date in Y-m-d format and upload local banner image'
         ->and($wedding->banner_image)->toStartWith('/storage/banners/');
 
     Storage::disk('public')->assertExists(str_replace('/storage/', '', $wedding->banner_image));
+});
+
+test('admin can upload, customize, activate, and delete wedding music tracks', function () {
+    Storage::fake('public');
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $wedding = Wedding::current();
+    $this->actingAs($admin);
+
+    $this->get(route('music.index'))->assertOk();
+    expect(WeddingTrack::where('wedding_id', $wedding->id)->count())->toBeGreaterThanOrEqual(1);
+
+    $audio = UploadedFile::fake()->create('custom-plengka.mp3', 1024, 'audio/mpeg');
+
+    $this->post(route('music.store'), [
+        'title' => 'ភ្លេងការពិសេស (Custom Track)',
+        'artist' => 'Khmer Band',
+        'audio_file' => $audio,
+        'volume' => 75,
+        'autoplay' => true,
+        'is_active' => true,
+    ])->assertRedirect();
+
+    $track = WeddingTrack::where('title', 'ភ្លេងការពិសេស (Custom Track)')->first();
+    expect($track)->not->toBeNull()
+        ->and($track->is_active)->toBeTrue()
+        ->and($track->volume)->toBe(75)
+        ->and($track->audio_path)->toStartWith('/storage/music/');
+
+    $relativePath = str_replace('/storage/', '', $track->audio_path);
+    Storage::disk('public')->assertExists($relativePath);
+
+    // Public invitation should receive the newly activated custom track
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('invitation')
+            ->where('activeTrack.title', 'ភ្លេងការពិសេស (Custom Track)')
+            ->where('activeTrack.volume', 75)
+        );
+
+    // Update volume & deactivate
+    $this->put(route('music.update', $track), [
+        'title' => 'Updated Track Title',
+        'artist' => 'Khmer Band',
+        'volume' => 40,
+        'autoplay' => false,
+        'is_active' => true,
+    ])->assertRedirect();
+
+    $track->refresh();
+    expect($track->title)->toBe('Updated Track Title')
+        ->and($track->volume)->toBe(40)
+        ->and($track->autoplay)->toBeFalse();
+
+    // Delete track and verify file cleanup
+    $this->delete(route('music.destroy', $track))->assertRedirect();
+    expect(WeddingTrack::find($track->id))->toBeNull();
+    Storage::disk('public')->assertMissing($relativePath);
 });

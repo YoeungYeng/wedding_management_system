@@ -8,6 +8,7 @@ import {
     Image as ImageIcon,
     LayoutGrid,
     MailCheck,
+    Music,
     ReceiptText,
     ShieldCheck,
     Users,
@@ -78,6 +79,12 @@ const mainNavItems: ExtendedNavItem[] = [
         href: '/gallery',
         icon: ImageIcon,
         permission: 'gallery.manage',
+    },
+    {
+        title: 'Wedding Music',
+        href: '/music',
+        icon: Music,
+        permission: 'wedding.manage',
     },
     {
         title: 'Summary Reports',

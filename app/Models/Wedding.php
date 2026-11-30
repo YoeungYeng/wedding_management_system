@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -117,6 +118,22 @@ class Wedding extends Model
     public function galleries(): HasMany
     {
         return $this->hasMany(Gallery::class)->orderBy('sort_order');
+    }
+
+    /**
+     * @return HasMany<WeddingTrack, $this>
+     */
+    public function musicTracks(): HasMany
+    {
+        return $this->hasMany(WeddingTrack::class)->latest();
+    }
+
+    /**
+     * @return HasOne<WeddingTrack, $this>
+     */
+    public function activeMusicTrack(): HasOne
+    {
+        return $this->hasOne(WeddingTrack::class)->where('is_active', true)->latestOfMany();
     }
 
     /**

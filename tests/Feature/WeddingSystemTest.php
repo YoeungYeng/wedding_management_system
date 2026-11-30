@@ -1,11 +1,14 @@
 <?php
 
 use App\Models\Expense;
+use App\Models\Gallery;
 use App\Models\Gift;
 use App\Models\Guest;
 use App\Models\Rsvp;
 use App\Models\User;
 use App\Models\Wedding;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('public visitors can view the digital wedding invitation without authentication', function () {
     $wedding = Wedding::current();
@@ -149,4 +152,33 @@ test('gifts and expenses calculate totals correctly by currency', function () {
         ->and(Gift::where('wedding_id', $wedding->id)->where('currency', 'KHR')->sum('amount'))->toBeGreaterThanOrEqual(200000.00)
         ->and(Expense::where('wedding_id', $wedding->id)->where('currency', 'USD')->sum('amount'))->toBeGreaterThanOrEqual(100.00)
         ->and(Expense::where('wedding_id', $wedding->id)->where('currency', 'KHR')->sum('amount'))->toBeGreaterThanOrEqual(50000.00);
+});
+
+test('admin can upload and delete a local gallery image', function () {
+    Storage::fake('public');
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin);
+
+    $file = UploadedFile::fake()->image('pre-wedding.jpg', 800, 600);
+
+    $response = $this->post(route('gallery.store'), [
+        'image' => $file,
+        'caption' => 'Angkor Wat Pre-Wedding',
+        'is_approved' => true,
+    ]);
+
+    $response->assertRedirect();
+
+    $gallery = Gallery::where('caption', 'Angkor Wat Pre-Wedding')->first();
+    expect($gallery)->not->toBeNull()
+        ->and($gallery->image_path)->toStartWith('/storage/gallery/');
+
+    $relativePath = str_replace('/storage/', '', $gallery->image_path);
+    Storage::disk('public')->assertExists($relativePath);
+
+    $this->delete(route('gallery.destroy', $gallery))->assertRedirect();
+
+    expect(Gallery::find($gallery->id))->toBeNull();
+    Storage::disk('public')->assertMissing($relativePath);
 });

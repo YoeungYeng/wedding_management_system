@@ -6,6 +6,8 @@ use App\Http\Requests\StoreGalleryRequest;
 use App\Models\Gallery;
 use App\Models\Wedding;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,16 +32,25 @@ class GalleryController extends Controller
     }
 
     /**
-     * Store a newly added photo.
+     * Store a newly added photo (from local upload or external URL).
      */
     public function store(StoreGalleryRequest $request): RedirectResponse
     {
         $wedding = Wedding::current();
+        $validated = $request->validated();
 
-        $wedding->galleries()->create(array_merge(
-            $request->validated(),
-            ['is_approved' => $request->boolean('is_approved', true)]
-        ));
+        $imagePath = (string) ($validated['image_path'] ?? '');
+        if ($request->hasFile('image')) {
+            $storedPath = $request->file('image')->store('gallery', 'public');
+            $imagePath = '/storage/'.$storedPath;
+        }
+
+        $wedding->galleries()->create([
+            'image_path' => $imagePath,
+            'caption' => $validated['caption'] ?? null,
+            'is_approved' => $request->boolean('is_approved', true),
+            'sort_order' => $validated['sort_order'] ?? 0,
+        ]);
 
         return back()->with('success', 'Photo added to gallery.');
     }
@@ -57,10 +68,15 @@ class GalleryController extends Controller
     }
 
     /**
-     * Remove the photo.
+     * Remove the photo and any locally uploaded file.
      */
     public function destroy(Gallery $gallery): RedirectResponse
     {
+        if (Str::startsWith($gallery->image_path, '/storage/')) {
+            $relativePath = Str::after($gallery->image_path, '/storage/');
+            Storage::disk('public')->delete($relativePath);
+        }
+
         $gallery->delete();
 
         return back()->with('success', 'Photo removed.');

@@ -69,6 +69,18 @@ class DashboardController extends Controller
                 'received_at' => $g->received_at->format('Y-m-d H:i'),
             ]);
 
+        // Category breakdown for dashboard charts
+        $expensesByCategory = Expense::where('wedding_id', $wedding->id)
+            ->selectRaw('category, currency, SUM(amount) as total')
+            ->groupBy('category', 'currency')
+            ->orderByDesc('total')
+            ->get()
+            ->map(fn ($item) => [
+                'category' => (string) $item->category,
+                'currency' => (string) $item->currency,
+                'total' => (float) $item->total,
+            ]);
+
         $schedules = Schedule::where('wedding_id', $wedding->id)
             ->orderBy('sort_order')
             ->orderBy('start_time')
@@ -79,6 +91,7 @@ class DashboardController extends Controller
             'wedding' => $wedding,
             'guestCounts' => $guestCounts,
             'finance' => $finance,
+            'expensesByCategory' => $expensesByCategory,
             'recentGuests' => $recentGuests,
             'recentGifts' => $recentGifts,
             'schedules' => $schedules,

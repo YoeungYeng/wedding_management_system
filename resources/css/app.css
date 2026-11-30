@@ -9,13 +9,13 @@
 
 @theme {
     --font-sans:
-        'Kantumruy Pro', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Kantumruy Pro', 'Instrument Sans', ui-sans-serif, system-ui,
+        sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
     --font-serif:
-        'Playfair Display', 'Kantumruy Pro', Georgia, Cambria, 'Times New Roman',
-        Times, serif;
+        'Playfair Display', 'Kantumruy Pro', Georgia, Cambria,
+        'Times New Roman', Times, serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -142,7 +142,170 @@
     }
 
     body {
-        @apply bg-background text-foreground text-base leading-relaxed antialiased;
+        @apply bg-background text-base leading-relaxed text-foreground antialiased;
         font-family: var(--font-sans);
+    }
+}
+
+@keyframes khmer-bg-drift {
+    0% {
+        transform: scale(1) translate3d(0, 0, 0);
+    }
+    100% {
+        transform: scale(1.045) translate3d(-0.6%, -0.5%, 0);
+    }
+}
+
+@keyframes khmer-card-enter {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.975);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes khmer-petal-fall {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, -8vh, 0) rotate(0deg) scale(0.85);
+    }
+    15% {
+        opacity: 0.78;
+    }
+    50% {
+        transform: translate3d(26px, 46vh, 0) rotate(160deg) scale(1);
+    }
+    85% {
+        opacity: 0.68;
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(-18px, 102vh, 0) rotate(320deg) scale(0.9);
+    }
+}
+
+@keyframes khmer-sparkle-twinkle {
+    0%,
+    100% {
+        opacity: 0.2;
+        transform: scale(0.75);
+    }
+    50% {
+        opacity: 0.95;
+        transform: scale(1.25);
+    }
+}
+
+@keyframes khmer-wave-hand {
+    0%,
+    60%,
+    100% {
+        transform: rotate(0deg);
+    }
+    10% {
+        transform: rotate(14deg);
+    }
+    20% {
+        transform: rotate(-8deg);
+    }
+    30% {
+        transform: rotate(14deg);
+    }
+    40% {
+        transform: rotate(-4deg);
+    }
+    50% {
+        transform: rotate(10deg);
+    }
+}
+
+@keyframes khmer-crest-halo {
+    0%,
+    100% {
+        box-shadow:
+            0 8px 22px -6px rgba(245, 158, 11, 0.35),
+            0 0 0 4px rgba(253, 230, 138, 0.35);
+    }
+    50% {
+        box-shadow:
+            0 10px 28px -4px rgba(245, 158, 11, 0.55),
+            0 0 0 7px rgba(253, 230, 138, 0.22);
+    }
+}
+
+@keyframes khmer-wave-sway {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+    50% {
+        transform: translate3d(0, -6px, 0);
+    }
+}
+
+@keyframes khmer-btn-sheen {
+    0% {
+        transform: translateX(-140%) skewX(-20deg);
+    }
+    35%,
+    100% {
+        transform: translateX(240%) skewX(-20deg);
+    }
+}
+
+.animate-khmer-bg-drift {
+    animation: khmer-bg-drift 22s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+.animate-khmer-card-enter {
+    animation: khmer-card-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-khmer-petal {
+    animation-name: khmer-petal-fall;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    will-change: transform, opacity;
+}
+
+.animate-khmer-sparkle {
+    animation-name: khmer-sparkle-twinkle;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    will-change: transform, opacity;
+}
+
+.animate-khmer-wave-hand {
+    display: inline-block;
+    transform-origin: 70% 70%;
+    animation: khmer-wave-hand 2.8s ease-in-out infinite;
+}
+
+.animate-khmer-crest-halo {
+    animation: khmer-crest-halo 3.6s ease-in-out infinite;
+}
+
+.animate-khmer-wave-sway {
+    animation: khmer-wave-sway 7s ease-in-out infinite;
+}
+
+.animate-khmer-btn-sheen {
+    animation: khmer-btn-sheen 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-khmer-bg-drift,
+    .animate-khmer-card-enter,
+    .animate-khmer-petal,
+    .animate-khmer-sparkle,
+    .animate-khmer-wave-hand,
+    .animate-khmer-crest-halo,
+    .animate-khmer-wave-sway,
+    .animate-khmer-btn-sheen {
+        animation: none !important;
     }
 }

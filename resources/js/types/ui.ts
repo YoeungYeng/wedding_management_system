@@ -18,4 +18,7 @@ export type AuthLayoutProps = {
     name?: string;
     title?: string;
     description?: string;
+    subtitleBrand?: string;
+    subtitleKhmer?: string;
+    hideBackLink?: boolean;
 };

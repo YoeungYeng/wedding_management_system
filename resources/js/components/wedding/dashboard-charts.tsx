@@ -138,16 +138,16 @@ export function DashboardCharts({
     );
 
     return (
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid gap-4 lg:grid-cols-12">
             {/* Guest Attendance Donut Chart */}
-            <Card className="overflow-hidden rounded-2xl border-border/80 shadow-xs lg:col-span-5">
-                <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 bg-muted/20 px-5 py-4">
-                    <div className="flex items-center gap-3">
-                        <div className="flex size-9 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 ring-1 ring-rose-500/20 ring-inset dark:text-rose-400">
-                            <PieChart className="size-4.5" />
+            <Card className="gap-0 overflow-hidden rounded-2xl border-border/80 py-0 shadow-xs lg:col-span-5">
+                <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 bg-muted/20 px-4 py-3">
+                    <div className="flex items-center gap-2.5">
+                        <div className="flex size-8 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 ring-1 ring-rose-500/20 ring-inset dark:text-rose-400">
+                            <PieChart className="size-4" />
                         </div>
                         <div>
-                            <CardTitle className="text-base font-bold">
+                            <CardTitle className="text-sm font-bold sm:text-base">
                                 Guest RSVP Distribution
                             </CardTitle>
                             <CardDescription className="text-xs sm:text-sm">
@@ -157,9 +157,9 @@ export function DashboardCharts({
                     </div>
                 </CardHeader>
 
-                <CardContent className="p-5">
+                <CardContent className="p-4">
                     {segmentSum === 0 ? (
-                        <div className="flex h-56 flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/20 text-center">
+                        <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/20 text-center">
                             <p className="text-sm font-semibold text-foreground">
                                 No guest data yet
                             </p>
@@ -168,9 +168,9 @@ export function DashboardCharts({
                             </p>
                         </div>
                     ) : (
-                        <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
+                        <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
                             {/* Interactive SVG Donut */}
-                            <div className="relative flex size-44 shrink-0 items-center justify-center">
+                            <div className="relative flex size-40 shrink-0 items-center justify-center">
                                 <svg
                                     viewBox="0 0 160 160"
                                     className="size-full -rotate-90"
@@ -296,14 +296,14 @@ export function DashboardCharts({
             </Card>
 
             {/* Financial Comparison & Expense Breakdown Chart */}
-            <Card className="overflow-hidden rounded-2xl border-border/80 shadow-xs lg:col-span-7">
-                <CardHeader className="flex flex-col justify-between gap-3 border-b border-border/60 bg-muted/20 px-5 py-4 sm:flex-row sm:items-center">
-                    <div className="flex items-center gap-3">
-                        <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/20 ring-inset dark:text-emerald-400">
-                            <BarChart3 className="size-4.5" />
+            <Card className="gap-0 overflow-hidden rounded-2xl border-border/80 py-0 shadow-xs lg:col-span-7">
+                <CardHeader className="flex flex-col justify-between gap-2.5 border-b border-border/60 bg-muted/20 px-4 py-3 sm:flex-row sm:items-center">
+                    <div className="flex items-center gap-2.5">
+                        <div className="flex size-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/20 ring-inset dark:text-emerald-400">
+                            <BarChart3 className="size-4" />
                         </div>
                         <div>
-                            <CardTitle className="text-base font-bold">
+                            <CardTitle className="text-sm font-bold sm:text-base">
                                 Financial &amp; Expense Chart
                             </CardTitle>
                             <CardDescription className="text-xs sm:text-sm">
@@ -313,11 +313,11 @@ export function DashboardCharts({
                     </div>
 
                     {/* Currency Switcher */}
-                    <div className="inline-flex self-start rounded-xl border border-border/80 bg-background p-1 shadow-2xs sm:self-auto">
+                    <div className="inline-flex self-start rounded-xl border border-border/80 bg-background p-0.5 shadow-2xs sm:self-auto">
                         <button
                             type="button"
                             onClick={() => setCurrency('USD')}
-                            className={`rounded-lg px-3 py-1 text-xs font-bold transition-colors sm:text-sm ${
+                            className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors sm:text-sm ${
                                 currency === 'USD'
                                     ? 'bg-rose-600 text-white shadow-xs'
                                     : 'text-muted-foreground hover:text-foreground'
@@ -328,7 +328,7 @@ export function DashboardCharts({
                         <button
                             type="button"
                             onClick={() => setCurrency('KHR')}
-                            className={`rounded-lg px-3 py-1 text-xs font-bold transition-colors sm:text-sm ${
+                            className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors sm:text-sm ${
                                 currency === 'KHR'
                                     ? 'bg-rose-600 text-white shadow-xs'
                                     : 'text-muted-foreground hover:text-foreground'
@@ -339,7 +339,7 @@ export function DashboardCharts({
                     </div>
                 </CardHeader>
 
-                <CardContent className="space-y-6 p-5">
+                <CardContent className="space-y-4 p-4">
                     {/* Gifts vs Expenses Visual Bars */}
                     <div className="space-y-3 rounded-xl border border-border/60 bg-muted/20 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">

@@ -3,7 +3,7 @@ import { Calendar, Clock, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -22,10 +22,14 @@ interface SchedulesIndexProps {
     schedules: Schedule[];
 }
 
-export default function SchedulesIndex({ wedding, schedules }: SchedulesIndexProps) {
+export default function SchedulesIndex({ schedules }: SchedulesIndexProps) {
     const [isAddOpen, setIsAddOpen] = useState(false);
-    const [editingSchedule, setEditingSchedule] = useState<Schedule | null>(null);
-    const [deletingSchedule, setDeletingSchedule] = useState<Schedule | null>(null);
+    const [editingSchedule, setEditingSchedule] = useState<Schedule | null>(
+        null,
+    );
+    const [deletingSchedule, setDeletingSchedule] = useState<Schedule | null>(
+        null,
+    );
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
         title: '',
@@ -92,67 +96,78 @@ export default function SchedulesIndex({ wedding, schedules }: SchedulesIndexPro
         <>
             <Head title="Wedding Schedules & Timeline" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-6 max-w-5xl">
+            <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 p-4 md:p-5">
                 <PageHeader
-                    title="Wedding Timeline & Schedules (FR-08)"
-                    subtitle="Organize wedding activities chronologically for the digital invitation and coordinators."
+                    title="Wedding Timeline & Schedules"
+                    subtitle="Organize wedding activities chronologically for the digital invitation · កម្មវិធីសិរីមង្គល"
                     icon={Calendar}
                     action={
-                        <Button onClick={openAddDialog}>
+                        <Button
+                            onClick={openAddDialog}
+                            className="rounded-xl bg-rose-600 text-white shadow-xs hover:bg-rose-700"
+                        >
                             <Plus className="mr-1.5 size-4" />
                             Add Activity
                         </Button>
                     }
                 />
 
-                <div className="space-y-4">
+                <div className="space-y-3">
                     {schedules.length === 0 ? (
-                        <Card>
-                            <CardContent className="p-8">
-                                <EmptyState
-                                    icon={Calendar}
-                                    title="No schedule items created yet"
-                                    description="Organize your wedding day timeline from morning ceremonies to evening reception."
-                                    action={
-                                        <Button size="sm" onClick={openAddDialog}>
-                                            <Plus className="mr-1.5 size-4" />
-                                            Add Activity
-                                        </Button>
-                                    }
-                                />
-                            </CardContent>
-                        </Card>
+                        <EmptyState
+                            icon={Calendar}
+                            title="No schedule items created yet"
+                            description="Organize your wedding day timeline from morning ceremonies to evening reception."
+                            action={
+                                <Button size="sm" onClick={openAddDialog}>
+                                    <Plus className="mr-1.5 size-4" />
+                                    Add Activity
+                                </Button>
+                            }
+                        />
                     ) : (
                         schedules.map((item, idx) => (
-                            <Card key={item.id} className="relative overflow-hidden transition-shadow hover:shadow-md">
-                                <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <Card
+                                key={item.id}
+                                className="relative gap-0 overflow-hidden rounded-2xl border-border/80 py-0 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                            >
+                                <CardContent className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:px-5">
                                     <div className="flex items-start gap-4">
-                                        <div className="flex flex-col items-center justify-center rounded-xl bg-primary/10 text-primary px-3 py-2 text-center shrink-0 w-20">
-                                            <Clock className="size-4 mb-1" />
-                                            <span className="text-xs font-bold font-mono">
-                                                {item.start_time.substring(0, 5)}
+                                        <div className="flex w-22 shrink-0 flex-col items-center justify-center rounded-xl border border-amber-200/80 bg-amber-50/80 px-3 py-2 text-center text-amber-800 dark:border-amber-500/25 dark:bg-amber-950/40 dark:text-amber-300">
+                                            <Clock className="mb-1 size-4" />
+                                            <span className="font-mono text-xs font-bold tabular-nums sm:text-sm">
+                                                {item.start_time.substring(
+                                                    0,
+                                                    5,
+                                                )}
                                             </span>
                                             {item.end_time && (
-                                                <span className="text-[10px] text-muted-foreground font-mono">
-                                                    - {item.end_time.substring(0, 5)}
+                                                <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                                                    -{' '}
+                                                    {item.end_time.substring(
+                                                        0,
+                                                        5,
+                                                    )}
                                                 </span>
                                             )}
                                         </div>
 
                                         <div className="space-y-1">
                                             <div className="flex items-center gap-2">
-                                                <span className="text-xs font-semibold rounded bg-muted px-1.5 py-0.5 text-muted-foreground">
+                                                <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-xs font-semibold text-muted-foreground">
                                                     #{idx + 1}
                                                 </span>
-                                                <h3 className="font-semibold text-base">{item.title}</h3>
+                                                <h3 className="text-base font-bold text-foreground">
+                                                    {item.title}
+                                                </h3>
                                             </div>
                                             {item.description && (
-                                                <p className="text-sm text-muted-foreground">
+                                                <p className="text-sm leading-relaxed text-muted-foreground">
                                                     {item.description}
                                                 </p>
                                             )}
                                             {item.location && (
-                                                <div className="flex items-center gap-1 text-xs text-muted-foreground pt-1">
+                                                <div className="flex items-center gap-1.5 pt-0.5 text-xs text-muted-foreground sm:text-sm">
                                                     <MapPin className="size-3.5 text-rose-500" />
                                                     <span>{item.location}</span>
                                                 </div>
@@ -160,22 +175,25 @@ export default function SchedulesIndex({ wedding, schedules }: SchedulesIndexPro
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+                                    <div className="flex shrink-0 items-center gap-1.5 self-end sm:self-center">
                                         <Button
                                             variant="outline"
                                             size="sm"
+                                            className="rounded-xl"
                                             onClick={() => openEditDialog(item)}
                                         >
-                                            <Pencil className="mr-1 size-3.5" />
+                                            <Pencil className="mr-1.5 size-3.5" />
                                             Edit
                                         </Button>
                                         <Button
                                             variant="ghost"
-                                            size="sm"
-                                            className="text-destructive hover:text-destructive"
-                                            onClick={() => setDeletingSchedule(item)}
+                                            size="icon"
+                                            className="size-8 rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                            onClick={() =>
+                                                setDeletingSchedule(item)
+                                            }
                                         >
-                                            <Trash2 className="size-3.5" />
+                                            <Trash2 className="size-4" />
                                         </Button>
                                     </div>
                                 </CardContent>
@@ -190,7 +208,9 @@ export default function SchedulesIndex({ wedding, schedules }: SchedulesIndexPro
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>
-                            {editingSchedule ? 'Edit Schedule Activity' : 'Add Schedule Activity'}
+                            {editingSchedule
+                                ? 'Edit Schedule Activity'
+                                : 'Add Schedule Activity'}
                         </DialogTitle>
                         <DialogDescription>
                             Enter timing, description and ceremony location.
@@ -200,66 +220,88 @@ export default function SchedulesIndex({ wedding, schedules }: SchedulesIndexPro
                     <form onSubmit={handleFormSubmit} className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="title">
-                                Activity Title (ចំណងជើងកម្មវិធី) <span className="text-rose-500">*</span>
+                                Activity Title (ចំណងជើងកម្មវិធី){' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <Input
                                 id="title"
                                 value={data.title}
-                                onChange={(e) => setData('title', e.target.value)}
+                                onChange={(e) =>
+                                    setData('title', e.target.value)
+                                }
                                 placeholder="e.g. ពិធីហែកូនកំឡោះ (Groom's Procession)"
                                 required
                             />
                             {errors.title && (
-                                <p className="text-xs text-destructive">{errors.title}</p>
+                                <p className="text-xs text-destructive">
+                                    {errors.title}
+                                </p>
                             )}
                         </div>
 
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="space-y-2">
                                 <Label htmlFor="start_time">
-                                    Start Time (ម៉ោងចាប់ផ្តើម) <span className="text-rose-500">*</span>
+                                    Start Time (ម៉ោងចាប់ផ្តើម){' '}
+                                    <span className="text-rose-500">*</span>
                                 </Label>
                                 <Input
                                     id="start_time"
                                     type="time"
                                     value={data.start_time}
-                                    onChange={(e) => setData('start_time', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('start_time', e.target.value)
+                                    }
                                     required
                                 />
                                 {errors.start_time && (
-                                    <p className="text-xs text-destructive">{errors.start_time}</p>
+                                    <p className="text-xs text-destructive">
+                                        {errors.start_time}
+                                    </p>
                                 )}
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="end_time">End Time (ម៉ោងបញ្ចប់)</Label>
+                                <Label htmlFor="end_time">
+                                    End Time (ម៉ោងបញ្ចប់)
+                                </Label>
                                 <Input
                                     id="end_time"
                                     type="time"
                                     value={data.end_time}
-                                    onChange={(e) => setData('end_time', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('end_time', e.target.value)
+                                    }
                                 />
                             </div>
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="location">Ceremony Location / Stage</Label>
+                            <Label htmlFor="location">
+                                Ceremony Location / Stage
+                            </Label>
                             <Input
                                 id="location"
                                 value={data.location}
-                                onChange={(e) => setData('location', e.target.value)}
+                                onChange={(e) =>
+                                    setData('location', e.target.value)
+                                }
                                 placeholder="e.g. Main Hall A or Stage Front"
                             />
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="description">Details / Traditional Meaning</Label>
+                            <Label htmlFor="description">
+                                Details / Traditional Meaning
+                            </Label>
                             <textarea
                                 id="description"
                                 rows={3}
                                 value={data.description}
-                                onChange={(e) => setData('description', e.target.value)}
-                                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                onChange={(e) =>
+                                    setData('description', e.target.value)
+                                }
+                                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
                                 placeholder="Description of the ceremony or ritual..."
                             />
                         </div>
@@ -273,7 +315,9 @@ export default function SchedulesIndex({ wedding, schedules }: SchedulesIndexPro
                                 Cancel
                             </Button>
                             <Button type="submit" disabled={processing}>
-                                {editingSchedule ? 'Update Activity' : 'Save Activity'}
+                                {editingSchedule
+                                    ? 'Update Activity'
+                                    : 'Save Activity'}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -281,16 +325,23 @@ export default function SchedulesIndex({ wedding, schedules }: SchedulesIndexPro
             </Dialog>
 
             {/* Delete Confirmation */}
-            <Dialog open={!!deletingSchedule} onOpenChange={() => setDeletingSchedule(null)}>
+            <Dialog
+                open={!!deletingSchedule}
+                onOpenChange={() => setDeletingSchedule(null)}
+            >
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>Delete Schedule Item</DialogTitle>
                         <DialogDescription>
-                            Are you sure you want to remove <strong>{deletingSchedule?.title}</strong>?
+                            Are you sure you want to remove{' '}
+                            <strong>{deletingSchedule?.title}</strong>?
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setDeletingSchedule(null)}>
+                        <Button
+                            variant="outline"
+                            onClick={() => setDeletingSchedule(null)}
+                        >
                             Cancel
                         </Button>
                         <Button variant="destructive" onClick={handleDelete}>
@@ -315,4 +366,3 @@ SchedulesIndex.layout = {
         },
     ],
 };
-

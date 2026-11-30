@@ -64,14 +64,14 @@ export function StatCard({
 
     return (
         <Card
-            className={`group relative overflow-hidden rounded-2xl shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${styles.card}`}
+            className={`group relative gap-1.5 overflow-hidden rounded-2xl py-0 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${styles.card}`}
         >
             <div
                 aria-hidden="true"
                 className={`h-1 w-full bg-gradient-to-r ${styles.accentBar}`}
             />
 
-            <CardHeader className="flex flex-row items-start justify-between gap-3 pt-4 pb-2">
+            <CardHeader className="flex flex-row items-start justify-between gap-2.5 px-4 pt-3 pb-0.5">
                 <div className="min-w-0 space-y-0.5">
                     <CardTitle
                         className={`text-sm font-semibold tracking-tight sm:text-base ${styles.title}`}
@@ -79,7 +79,7 @@ export function StatCard({
                         {title}
                     </CardTitle>
                     {subtitle && (
-                        <p className="text-sm leading-relaxed text-muted-foreground">
+                        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
                             {subtitle}
                         </p>
                     )}
@@ -87,18 +87,18 @@ export function StatCard({
 
                 {Icon && (
                     <div
-                        className={`shrink-0 rounded-xl p-2.5 ring-1 transition-transform duration-200 ring-inset group-hover:scale-105 ${styles.icon}`}
+                        className={`shrink-0 rounded-xl p-2 ring-1 transition-transform duration-200 ring-inset group-hover:scale-105 ${styles.icon}`}
                     >
-                        <Icon className="size-4.5 sm:size-5" />
+                        <Icon className="size-4.5" />
                     </div>
                 )}
             </CardHeader>
 
-            <CardContent className="space-y-2.5 pt-1 pb-4">
+            <CardContent className="space-y-1.5 px-4 pt-0 pb-3.5">
                 {isDualCurrency ? (
-                    <div className="space-y-2 rounded-xl bg-muted/45 p-3 dark:bg-muted/25">
-                        <div className="flex items-baseline justify-between gap-2 border-b border-border/60 pb-2">
-                            <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase sm:text-sm">
+                    <div className="space-y-1.5 rounded-xl bg-muted/45 px-3 py-2 dark:bg-muted/25">
+                        <div className="flex items-baseline justify-between gap-2 border-b border-border/60 pb-1.5">
+                            <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                                 USD ($)
                             </span>
                             <CurrencyDisplay
@@ -110,8 +110,8 @@ export function StatCard({
                                 className="tabular-nums"
                             />
                         </div>
-                        <div className="flex items-baseline justify-between gap-2 pt-0.5">
-                            <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase sm:text-sm">
+                        <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                                 KHR (៛)
                             </span>
                             <CurrencyDisplay
@@ -147,7 +147,7 @@ export function StatCard({
                         />
                     </div>
                 ) : (
-                    <div className="font-mono text-2xl font-extrabold tracking-tight text-foreground tabular-nums sm:text-3xl">
+                    <div className="font-mono text-2xl font-extrabold tracking-tight text-foreground tabular-nums sm:text-[28px]">
                         {value}
                     </div>
                 )}

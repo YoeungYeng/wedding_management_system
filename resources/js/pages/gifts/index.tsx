@@ -1,5 +1,12 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { Filter, Gift as GiftIcon, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import {
+    Filter,
+    Gift as GiftIcon,
+    Pencil,
+    Plus,
+    Search,
+    Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -21,7 +28,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { CurrencyDisplay, PageHeader, StatCard } from '@/components/wedding';
+import { PageHeader, StatCard } from '@/components/wedding';
 import type { Gift, Wedding } from '@/types';
 
 interface GiftsIndexProps {
@@ -45,9 +52,16 @@ interface GiftsIndexProps {
     };
 }
 
-export default function GiftsIndex({ wedding, gifts, totals, guests, filters }: GiftsIndexProps) {
+export default function GiftsIndex({
+    gifts,
+    totals,
+    guests,
+    filters,
+}: GiftsIndexProps) {
     const [search, setSearch] = useState(filters.search || '');
-    const [selectedCurrency, setSelectedCurrency] = useState(filters.currency || 'all');
+    const [selectedCurrency, setSelectedCurrency] = useState(
+        filters.currency || 'all',
+    );
 
     // Dialog state
     const [isAddOpen, setIsAddOpen] = useState(false);
@@ -75,7 +89,7 @@ export default function GiftsIndex({ wedding, gifts, totals, guests, filters }: 
                 search: s || undefined,
                 currency: curr !== 'all' ? curr : undefined,
             },
-            { preserveState: true }
+            { preserveState: true },
         );
     };
 
@@ -132,22 +146,30 @@ export default function GiftsIndex({ wedding, gifts, totals, guests, filters }: 
     };
 
     const formatUsd = (num: number) =>
-        new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num);
+        new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+        }).format(num);
 
     const formatKhr = (num: number) =>
-        new Intl.NumberFormat('km-KH', { maximumFractionDigits: 0 }).format(num) + ' ៛';
+        new Intl.NumberFormat('km-KH', { maximumFractionDigits: 0 }).format(
+            num,
+        ) + ' ៛';
 
     return (
         <>
             <Head title="Monetary Gifts Tracking" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-6 max-w-7xl mx-auto">
+            <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 p-4 md:p-5">
                 <PageHeader
-                    title="Monetary Gifts Ledger (FR-06)"
-                    subtitle="Record and track wedding gift contributions with dual currency support (USD & KHR)."
+                    title="Monetary Gifts Ledger"
+                    subtitle="Record and track wedding gift contributions with dual currency support · បញ្ជីចំណងដៃ (USD & KHR)"
                     icon={GiftIcon}
                     action={
-                        <Button onClick={openAddDialog}>
+                        <Button
+                            onClick={openAddDialog}
+                            className="rounded-xl bg-rose-600 text-white shadow-xs hover:bg-rose-700"
+                        >
                             <Plus className="mr-1.5 size-4" />
                             Record Monetary Gift
                         </Button>
@@ -155,37 +177,47 @@ export default function GiftsIndex({ wedding, gifts, totals, guests, filters }: 
                 />
 
                 {/* Totals Summary Cards */}
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid gap-3.5 sm:grid-cols-3">
                     <StatCard
                         title="Total Gifts in USD ($)"
-                        value={<CurrencyDisplay amount={totals.usd} currency="USD" size="xl" colored type="gift" />}
+                        subtitle="ចំណងដៃជាដុល្លារ"
+                        icon={GiftIcon}
+                        usdAmount={totals.usd}
                         variant="emerald"
+                        type="gift"
                     />
 
                     <StatCard
                         title="Total Gifts in KHR (៛)"
-                        value={<CurrencyDisplay amount={totals.khr} currency="KHR" size="xl" colored type="gift" />}
+                        subtitle="ចំណងដៃជារៀល"
+                        icon={GiftIcon}
+                        khrAmount={totals.khr}
                         variant="emerald"
+                        type="gift"
                     />
 
                     <StatCard
                         title="Total Gift Envelopes"
+                        subtitle="ចំនួនស្រោមសំបុត្រសរុប"
                         value={totals.count}
                         description="Recorded contributions"
                     />
                 </div>
 
                 {/* Filter and Search Bar */}
-                <Card>
-                    <CardContent className="p-4">
-                        <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3 sm:flex-row">
+                <Card className="gap-0 rounded-2xl border-border/80 py-0 shadow-xs">
+                    <CardContent className="p-3.5 sm:p-4">
+                        <form
+                            onSubmit={handleSearchSubmit}
+                            className="flex flex-col gap-2.5 sm:flex-row"
+                        >
                             <div className="relative flex-1">
-                                <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+                                <Search className="absolute top-3 left-3 size-4 text-muted-foreground" />
                                 <Input
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Search by donor name..."
-                                    className="pl-9"
+                                    className="h-10 rounded-xl pl-9"
                                 />
                             </div>
 
@@ -196,18 +228,24 @@ export default function GiftsIndex({ wedding, gifts, totals, guests, filters }: 
                                     applyFilters(search, val);
                                 }}
                             >
-                                <SelectTrigger className="w-full sm:w-36">
+                                <SelectTrigger className="h-10 w-full rounded-xl sm:w-40">
                                     <Filter className="mr-1.5 size-3.5 text-muted-foreground" />
                                     <SelectValue placeholder="Currency" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">All Currencies</SelectItem>
+                                    <SelectItem value="all">
+                                        All Currencies
+                                    </SelectItem>
                                     <SelectItem value="USD">USD ($)</SelectItem>
                                     <SelectItem value="KHR">KHR (៛)</SelectItem>
                                 </SelectContent>
                             </Select>
 
-                            <Button type="submit" variant="secondary">
+                            <Button
+                                type="submit"
+                                variant="secondary"
+                                className="h-10 rounded-xl px-5"
+                            >
                                 Search
                             </Button>
                         </form>
@@ -215,79 +253,132 @@ export default function GiftsIndex({ wedding, gifts, totals, guests, filters }: 
                 </Card>
 
                 {/* Gifts Table */}
-                <Card>
-                    <CardHeader className="py-4">
-                        <CardTitle className="text-base font-semibold">
+                <Card className="gap-0 overflow-hidden rounded-2xl border-border/80 py-0 shadow-xs">
+                    <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 bg-muted/20 px-4 py-3 sm:px-5">
+                        <CardTitle className="text-sm font-bold sm:text-base">
                             Gifts Ledger ({gifts.total} Entries)
                         </CardTitle>
                     </CardHeader>
-                    <CardContent className="p-0 overflow-x-auto">
+                    <CardContent className="overflow-x-auto p-0">
                         <table className="w-full text-left text-sm">
-                            <thead className="bg-muted/50 text-xs uppercase text-muted-foreground border-y">
+                            <thead className="border-b border-border/60 bg-muted/35 text-xs font-bold tracking-wider text-muted-foreground uppercase">
                                 <tr>
-                                    <th className="px-4 py-3 font-medium">Donor / Guest Name</th>
-                                    <th className="px-4 py-3 font-medium">Amount &amp; Currency</th>
-                                    <th className="px-4 py-3 font-medium">Date Received</th>
-                                    <th className="px-4 py-3 font-medium">Notes / Channel</th>
-                                    <th className="px-4 py-3 font-medium text-right">Actions</th>
+                                    <th className="px-4 py-3 sm:px-5">
+                                        Donor / Guest Name
+                                    </th>
+                                    <th className="px-4 py-3">
+                                        Amount &amp; Currency
+                                    </th>
+                                    <th className="px-4 py-3">Date Received</th>
+                                    <th className="px-4 py-3">
+                                        Notes / Channel
+                                    </th>
+                                    <th className="px-4 py-3 text-right sm:px-5">
+                                        Actions
+                                    </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y">
+                            <tbody className="divide-y divide-border/60">
                                 {gifts.data.length === 0 ? (
                                     <tr>
-                                        <td colSpan={5} className="p-8 text-center text-muted-foreground">
+                                        <td
+                                            colSpan={5}
+                                            className="p-8 text-center text-muted-foreground"
+                                        >
                                             No gifts recorded yet.
                                         </td>
                                     </tr>
                                 ) : (
-                                    gifts.data.map((gift) => (
-                                        <tr key={gift.id} className="hover:bg-muted/30">
-                                            <td className="px-4 py-3.5">
-                                                <div className="font-medium">
-                                                    {gift.guest ? gift.guest.full_name : gift.donor_name}
-                                                </div>
-                                                {gift.guest && (
-                                                    <div className="text-xs text-muted-foreground">
-                                                        Linked Guest • {gift.guest.relationship || 'Guest'}
+                                    gifts.data.map((gift) => {
+                                        const donorName =
+                                            (gift.guest
+                                                ? gift.guest.full_name
+                                                : gift.donor_name) || 'Guest';
+                                        return (
+                                            <tr
+                                                key={gift.id}
+                                                className="transition-colors hover:bg-muted/35"
+                                            >
+                                                <td className="px-4 py-3 sm:px-5">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="flex size-8.5 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 font-mono text-xs font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                                                            {donorName
+                                                                .trim()
+                                                                .slice(0, 2)
+                                                                .toUpperCase() ||
+                                                                '?'}
+                                                        </div>
+                                                        <div>
+                                                            <div className="text-sm font-semibold text-foreground sm:text-base">
+                                                                {donorName}
+                                                            </div>
+                                                            {gift.guest && (
+                                                                <div className="text-xs text-muted-foreground">
+                                                                    Linked Guest
+                                                                    •{' '}
+                                                                    {gift.guest
+                                                                        .relationship ||
+                                                                        'Guest'}
+                                                                </div>
+                                                            )}
+                                                        </div>
                                                     </div>
-                                                )}
-                                            </td>
-                                            <td className="px-4 py-3.5 font-bold text-emerald-700 dark:text-emerald-400">
-                                                {gift.currency === 'USD'
-                                                    ? formatUsd(Number(gift.amount))
-                                                    : formatKhr(Number(gift.amount))}
-                                            </td>
-                                            <td className="px-4 py-3.5 text-xs text-muted-foreground">
-                                                {new Date(gift.received_at).toLocaleString('km-KH', {
-                                                    dateStyle: 'medium',
-                                                    timeStyle: 'short',
-                                                })}
-                                            </td>
-                                            <td className="px-4 py-3.5 text-xs text-muted-foreground">
-                                                {gift.notes || '—'}
-                                            </td>
-                                            <td className="px-4 py-3.5 text-right">
-                                                <div className="flex justify-end gap-1">
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className="size-8"
-                                                        onClick={() => openEditDialog(gift)}
-                                                    >
-                                                        <Pencil className="size-3.5" />
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className="size-8 text-destructive hover:text-destructive"
-                                                        onClick={() => setDeletingGift(gift)}
-                                                    >
-                                                        <Trash2 className="size-3.5" />
-                                                    </Button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))
+                                                </td>
+                                                <td className="px-4 py-3 font-mono font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                                                    {gift.currency === 'USD'
+                                                        ? formatUsd(
+                                                              Number(
+                                                                  gift.amount,
+                                                              ),
+                                                          )
+                                                        : formatKhr(
+                                                              Number(
+                                                                  gift.amount,
+                                                              ),
+                                                          )}
+                                                </td>
+                                                <td className="px-4 py-3 text-xs text-muted-foreground">
+                                                    {new Date(
+                                                        gift.received_at,
+                                                    ).toLocaleString('km-KH', {
+                                                        dateStyle: 'medium',
+                                                        timeStyle: 'short',
+                                                    })}
+                                                </td>
+                                                <td className="px-4 py-3 text-xs text-muted-foreground sm:text-sm">
+                                                    {gift.notes || '—'}
+                                                </td>
+                                                <td className="px-4 py-3 text-right sm:px-5">
+                                                    <div className="flex justify-end gap-1">
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="size-8 rounded-lg"
+                                                            onClick={() =>
+                                                                openEditDialog(
+                                                                    gift,
+                                                                )
+                                                            }
+                                                        >
+                                                            <Pencil className="size-3.5" />
+                                                        </Button>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="size-8 rounded-lg text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                                            onClick={() =>
+                                                                setDeletingGift(
+                                                                    gift,
+                                                                )
+                                                            }
+                                                        >
+                                                            <Trash2 className="size-3.5" />
+                                                        </Button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })
                                 )}
                             </tbody>
                         </table>
@@ -303,7 +394,9 @@ export default function GiftsIndex({ wedding, gifts, totals, guests, filters }: 
                                 variant={link.active ? 'default' : 'outline'}
                                 size="sm"
                                 disabled={!link.url}
-                                onClick={() => link.url && router.visit(link.url)}
+                                onClick={() =>
+                                    link.url && router.visit(link.url)
+                                }
                                 dangerouslySetInnerHTML={{ __html: link.label }}
                             />
                         ))}
@@ -316,27 +409,39 @@ export default function GiftsIndex({ wedding, gifts, totals, guests, filters }: 
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>
-                            {editingGift ? 'Edit Monetary Gift' : 'Record Monetary Gift'}
+                            {editingGift
+                                ? 'Edit Monetary Gift'
+                                : 'Record Monetary Gift'}
                         </DialogTitle>
                         <DialogDescription>
-                            Enter contribution amount in USD ($) or Cambodian Riel (៛).
+                            Enter contribution amount in USD ($) or Cambodian
+                            Riel (៛).
                         </DialogDescription>
                     </DialogHeader>
 
                     <form onSubmit={handleFormSubmit} className="space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="guest_id">Link to Invited Guest (Optional)</Label>
+                            <Label htmlFor="guest_id">
+                                Link to Invited Guest (Optional)
+                            </Label>
                             <Select
                                 value={String(data.guest_id || '')}
-                                onValueChange={(val) => setData('guest_id', val ? Number(val) : '')}
+                                onValueChange={(val) =>
+                                    setData('guest_id', val ? Number(val) : '')
+                                }
                             >
                                 <SelectTrigger>
                                     <SelectValue placeholder="Select from guest list..." />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="none">-- Not linked to guest list --</SelectItem>
+                                    <SelectItem value="none">
+                                        -- Not linked to guest list --
+                                    </SelectItem>
                                     {guests.map((g) => (
-                                        <SelectItem key={g.id} value={String(g.id)}>
+                                        <SelectItem
+                                            key={g.id}
+                                            value={String(g.id)}
+                                        >
                                             {g.full_name}
                                         </SelectItem>
                                     ))}
@@ -347,17 +452,25 @@ export default function GiftsIndex({ wedding, gifts, totals, guests, filters }: 
                         {(!data.guest_id || data.guest_id === 'none') && (
                             <div className="space-y-2">
                                 <Label htmlFor="donor_name">
-                                    Donor Name (ឈ្មោះអ្នកចងដៃ) <span className="text-rose-500">*</span>
+                                    Donor Name (ឈ្មោះអ្នកចងដៃ){' '}
+                                    <span className="text-rose-500">*</span>
                                 </Label>
                                 <Input
                                     id="donor_name"
                                     value={data.donor_name}
-                                    onChange={(e) => setData('donor_name', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('donor_name', e.target.value)
+                                    }
                                     placeholder="e.g. លោក អ៊ុំ សុវណ្ណ"
-                                    required={!data.guest_id || data.guest_id === 'none'}
+                                    required={
+                                        !data.guest_id ||
+                                        data.guest_id === 'none'
+                                    }
                                 />
                                 {errors.donor_name && (
-                                    <p className="text-xs text-destructive">{errors.donor_name}</p>
+                                    <p className="text-xs text-destructive">
+                                        {errors.donor_name}
+                                    </p>
                                 )}
                             </div>
                         )}
@@ -365,7 +478,8 @@ export default function GiftsIndex({ wedding, gifts, totals, guests, filters }: 
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="space-y-2">
                                 <Label htmlFor="amount">
-                                    Amount (ចំនួនទឹកប្រាក់) <span className="text-rose-500">*</span>
+                                    Amount (ចំនួនទឹកប្រាក់){' '}
+                                    <span className="text-rose-500">*</span>
                                 </Label>
                                 <Input
                                     id="amount"
@@ -373,12 +487,16 @@ export default function GiftsIndex({ wedding, gifts, totals, guests, filters }: 
                                     step="0.01"
                                     min="0.01"
                                     value={data.amount}
-                                    onChange={(e) => setData('amount', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('amount', e.target.value)
+                                    }
                                     placeholder="e.g. 100 or 400000"
                                     required
                                 />
                                 {errors.amount && (
-                                    <p className="text-xs text-destructive">{errors.amount}</p>
+                                    <p className="text-xs text-destructive">
+                                        {errors.amount}
+                                    </p>
                                 )}
                             </div>
 
@@ -386,36 +504,50 @@ export default function GiftsIndex({ wedding, gifts, totals, guests, filters }: 
                                 <Label htmlFor="currency">Currency</Label>
                                 <Select
                                     value={data.currency}
-                                    onValueChange={(val: 'USD' | 'KHR') => setData('currency', val)}
+                                    onValueChange={(val: 'USD' | 'KHR') =>
+                                        setData('currency', val)
+                                    }
                                 >
                                     <SelectTrigger>
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="USD">USD ($ - ដុល្លារ)</SelectItem>
-                                        <SelectItem value="KHR">KHR (៛ - រៀល)</SelectItem>
+                                        <SelectItem value="USD">
+                                            USD ($ - ដុល្លារ)
+                                        </SelectItem>
+                                        <SelectItem value="KHR">
+                                            KHR (៛ - រៀល)
+                                        </SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="received_at">Date &amp; Time Received</Label>
+                            <Label htmlFor="received_at">
+                                Date &amp; Time Received
+                            </Label>
                             <Input
                                 id="received_at"
                                 type="datetime-local"
                                 value={data.received_at}
-                                onChange={(e) => setData('received_at', e.target.value)}
+                                onChange={(e) =>
+                                    setData('received_at', e.target.value)
+                                }
                                 required
                             />
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="notes">Notes / Reception Desk Remarks</Label>
+                            <Label htmlFor="notes">
+                                Notes / Reception Desk Remarks
+                            </Label>
                             <Input
                                 id="notes"
                                 value={data.notes}
-                                onChange={(e) => setData('notes', e.target.value)}
+                                onChange={(e) =>
+                                    setData('notes', e.target.value)
+                                }
                                 placeholder="Envelope note, ABA transaction or Cashier"
                             />
                         </div>
@@ -437,7 +569,10 @@ export default function GiftsIndex({ wedding, gifts, totals, guests, filters }: 
             </Dialog>
 
             {/* Delete Confirmation */}
-            <Dialog open={!!deletingGift} onOpenChange={() => setDeletingGift(null)}>
+            <Dialog
+                open={!!deletingGift}
+                onOpenChange={() => setDeletingGift(null)}
+            >
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>Remove Gift Entry</DialogTitle>
@@ -446,7 +581,10 @@ export default function GiftsIndex({ wedding, gifts, totals, guests, filters }: 
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setDeletingGift(null)}>
+                        <Button
+                            variant="outline"
+                            onClick={() => setDeletingGift(null)}
+                        >
                             Cancel
                         </Button>
                         <Button variant="destructive" onClick={handleDelete}>
@@ -471,4 +609,3 @@ GiftsIndex.layout = {
         },
     ],
 };
-

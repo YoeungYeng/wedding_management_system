@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -23,9 +22,11 @@ interface GalleryIndexProps {
     photos: GalleryItem[];
 }
 
-export default function GalleryIndex({ wedding, photos }: GalleryIndexProps) {
+export default function GalleryIndex({ photos }: GalleryIndexProps) {
     const [isAddOpen, setIsAddOpen] = useState(false);
-    const [deletingPhoto, setDeletingPhoto] = useState<GalleryItem | null>(null);
+    const [deletingPhoto, setDeletingPhoto] = useState<GalleryItem | null>(
+        null,
+    );
 
     const { data, setData, post, processing, errors, reset } = useForm({
         image_path: '',
@@ -46,7 +47,11 @@ export default function GalleryIndex({ wedding, photos }: GalleryIndexProps) {
     };
 
     const handleToggleApproval = (photoId: number) => {
-        router.patch(`/gallery/${photoId}/toggle-approval`, {}, { preserveScroll: true });
+        router.patch(
+            `/gallery/${photoId}/toggle-approval`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     const handleDelete = () => {
@@ -63,13 +68,16 @@ export default function GalleryIndex({ wedding, photos }: GalleryIndexProps) {
         <>
             <Head title="Wedding Photo Gallery" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 p-4 md:p-5">
                 <PageHeader
-                    title="Photo Gallery (FR-09)"
-                    subtitle="Manage wedding photos and moderate images visible on the public invitation website."
+                    title="Photo Gallery"
+                    subtitle="Manage wedding photos and moderate images visible on the public invitation · កម្រងរូបភាពមង្គលការ"
                     icon={ImageIcon}
                     action={
-                        <Button onClick={() => setIsAddOpen(true)}>
+                        <Button
+                            onClick={() => setIsAddOpen(true)}
+                            className="rounded-xl bg-rose-600 text-white shadow-xs hover:bg-rose-700"
+                        >
                             <Plus className="mr-1.5 size-4" />
                             Add Photo
                         </Button>
@@ -77,29 +85,28 @@ export default function GalleryIndex({ wedding, photos }: GalleryIndexProps) {
                 />
 
                 {photos.length === 0 ? (
-                    <Card>
-                        <CardContent className="p-12">
-                            <EmptyState
-                                icon={ImageIcon}
-                                title="No gallery photos added yet"
-                                description="Upload or link photos of pre-wedding ceremonies, engagement, or venue memories."
-                                action={
-                                    <Button size="sm" onClick={() => setIsAddOpen(true)}>
-                                        <Plus className="mr-1.5 size-4" />
-                                        Add Photo
-                                    </Button>
-                                }
-                            />
-                        </CardContent>
-                    </Card>
+                    <EmptyState
+                        icon={ImageIcon}
+                        title="No gallery photos added yet"
+                        description="Upload or link photos of pre-wedding ceremonies, engagement, or venue memories."
+                        action={
+                            <Button
+                                size="sm"
+                                onClick={() => setIsAddOpen(true)}
+                            >
+                                <Plus className="mr-1.5 size-4" />
+                                Add Photo
+                            </Button>
+                        }
+                    />
                 ) : (
-                    <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                    <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                         {photos.map((photo) => (
                             <div
                                 key={photo.id}
-                                className="group relative overflow-hidden rounded-xl border bg-card shadow-xs transition hover:shadow-md"
+                                className="group relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
                             >
-                                <div className="aspect-4/3 w-full overflow-hidden bg-muted">
+                                <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
                                     <img
                                         src={photo.image_path}
                                         alt={photo.caption || 'Wedding photo'}
@@ -109,48 +116,64 @@ export default function GalleryIndex({ wedding, photos }: GalleryIndexProps) {
                                                 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80';
                                         }}
                                     />
+                                    <div className="absolute top-2.5 left-2.5">
+                                        <Badge
+                                            variant={
+                                                photo.is_approved
+                                                    ? 'default'
+                                                    : 'secondary'
+                                            }
+                                            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold backdrop-blur-md ${
+                                                photo.is_approved
+                                                    ? 'bg-emerald-600/90 text-white'
+                                                    : 'bg-background/85 text-foreground'
+                                            }`}
+                                        >
+                                            {photo.is_approved
+                                                ? 'Public'
+                                                : 'Hidden'}
+                                        </Badge>
+                                    </div>
                                 </div>
 
-                                <div className="p-3">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <Badge
-                                            variant={photo.is_approved ? 'default' : 'secondary'}
-                                            className="text-[10px]"
+                                <div className="flex items-center justify-between gap-2 p-3.5">
+                                    <p className="line-clamp-1 text-sm font-medium text-foreground">
+                                        {photo.caption ||
+                                            'Untitled wedding photo'}
+                                    </p>
+
+                                    <div className="flex shrink-0 items-center gap-1">
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="size-8 rounded-lg"
+                                            onClick={() =>
+                                                handleToggleApproval(photo.id)
+                                            }
+                                            title={
+                                                photo.is_approved
+                                                    ? 'Hide from public'
+                                                    : 'Approve for public'
+                                            }
                                         >
-                                            {photo.is_approved ? 'Approved (Public)' : 'Hidden (Private)'}
-                                        </Badge>
+                                            {photo.is_approved ? (
+                                                <Eye className="size-4 text-emerald-600" />
+                                            ) : (
+                                                <EyeOff className="size-4 text-muted-foreground" />
+                                            )}
+                                        </Button>
 
-                                        <div className="flex items-center gap-1">
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="size-7"
-                                                onClick={() => handleToggleApproval(photo.id)}
-                                                title={photo.is_approved ? 'Hide from public' : 'Approve for public'}
-                                            >
-                                                {photo.is_approved ? (
-                                                    <Eye className="size-3.5 text-emerald-600" />
-                                                ) : (
-                                                    <EyeOff className="size-3.5 text-muted-foreground" />
-                                                )}
-                                            </Button>
-
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="size-7 text-destructive hover:text-destructive"
-                                                onClick={() => setDeletingPhoto(photo)}
-                                            >
-                                                <Trash2 className="size-3.5" />
-                                            </Button>
-                                        </div>
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="size-8 rounded-lg text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                            onClick={() =>
+                                                setDeletingPhoto(photo)
+                                            }
+                                        >
+                                            <Trash2 className="size-4" />
+                                        </Button>
                                     </div>
-
-                                    {photo.caption && (
-                                        <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">
-                                            {photo.caption}
-                                        </p>
-                                    )}
                                 </div>
                             </div>
                         ))}
@@ -171,17 +194,22 @@ export default function GalleryIndex({ wedding, photos }: GalleryIndexProps) {
                     <form onSubmit={handleFormSubmit} className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="image_path">
-                                Image URL / Path <span className="text-rose-500">*</span>
+                                Image URL / Path{' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <Input
                                 id="image_path"
                                 value={data.image_path}
-                                onChange={(e) => setData('image_path', e.target.value)}
+                                onChange={(e) =>
+                                    setData('image_path', e.target.value)
+                                }
                                 placeholder="https://images.unsplash.com/... or /storage/photos/..."
                                 required
                             />
                             {errors.image_path && (
-                                <p className="text-xs text-destructive">{errors.image_path}</p>
+                                <p className="text-xs text-destructive">
+                                    {errors.image_path}
+                                </p>
                             )}
                         </div>
 
@@ -190,7 +218,9 @@ export default function GalleryIndex({ wedding, photos }: GalleryIndexProps) {
                             <Input
                                 id="caption"
                                 value={data.caption}
-                                onChange={(e) => setData('caption', e.target.value)}
+                                onChange={(e) =>
+                                    setData('caption', e.target.value)
+                                }
                                 placeholder="e.g. Pre-wedding in Siem Reap"
                             />
                         </div>
@@ -212,16 +242,23 @@ export default function GalleryIndex({ wedding, photos }: GalleryIndexProps) {
             </Dialog>
 
             {/* Delete Confirmation */}
-            <Dialog open={!!deletingPhoto} onOpenChange={() => setDeletingPhoto(null)}>
+            <Dialog
+                open={!!deletingPhoto}
+                onOpenChange={() => setDeletingPhoto(null)}
+            >
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>Delete Photo</DialogTitle>
                         <DialogDescription>
-                            Are you sure you want to delete this photo from the gallery?
+                            Are you sure you want to delete this photo from the
+                            gallery?
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setDeletingPhoto(null)}>
+                        <Button
+                            variant="outline"
+                            onClick={() => setDeletingPhoto(null)}
+                        >
                             Cancel
                         </Button>
                         <Button variant="destructive" onClick={handleDelete}>
@@ -246,4 +283,3 @@ GalleryIndex.layout = {
         },
     ],
 };
-

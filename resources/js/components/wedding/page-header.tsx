@@ -8,25 +8,35 @@ interface PageHeaderProps {
     action?: ReactNode;
 }
 
-export function PageHeader({ title, subtitle, icon: Icon, action }: PageHeaderProps) {
+export function PageHeader({
+    title,
+    subtitle,
+    icon: Icon,
+    action,
+}: PageHeaderProps) {
     return (
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="space-y-1">
-                <div className="flex items-center gap-2.5">
-                    {Icon && <Icon className="size-7 text-primary shrink-0" />}
-                    <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground font-sans">
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 px-5 py-4 shadow-2xs sm:flex-row sm:items-center">
+            <div className="flex items-start gap-3.5 sm:items-center">
+                {Icon && (
+                    <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-600 ring-1 ring-rose-500/20 ring-inset dark:bg-rose-500/15 dark:text-rose-400">
+                        <Icon className="size-5.5" />
+                    </div>
+                )}
+                <div className="space-y-0.5">
+                    <h1 className="font-sans text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
                         {title}
                     </h1>
+                    {subtitle && (
+                        <p className="text-sm leading-relaxed text-muted-foreground">
+                            {subtitle}
+                        </p>
+                    )}
                 </div>
-                {subtitle && (
-                    <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                        {subtitle}
-                    </p>
-                )}
             </div>
 
-            {action && <div className="flex items-center gap-2 shrink-0">{action}</div>}
+            {action && (
+                <div className="flex shrink-0 items-center gap-2">{action}</div>
+            )}
         </div>
     );
 }
-

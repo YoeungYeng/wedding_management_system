@@ -18,15 +18,15 @@ export function EmptyState({
     className = '',
 }: EmptyStateProps) {
     return (
-        <Card className={`border-dashed ${className}`}>
-            <CardContent className="flex flex-col items-center justify-center p-8 sm:p-12 text-center">
-                <div className="rounded-2xl bg-muted p-3 mb-3 text-muted-foreground/60">
-                    <Icon className="size-8" />
+        <Card className={`gap-0 rounded-2xl border-dashed py-0 ${className}`}>
+            <CardContent className="flex flex-col items-center justify-center p-8 text-center sm:p-10">
+                <div className="mb-3 rounded-2xl bg-muted/80 p-3 text-muted-foreground/70 ring-1 ring-border/60 ring-inset">
+                    <Icon className="size-7" />
                 </div>
-                <h3 className="text-base font-semibold text-foreground mb-1">
+                <h3 className="mb-1 text-base font-semibold text-foreground">
                     {title}
                 </h3>
-                <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mb-4">
+                <p className="mb-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
                     {description}
                 </p>
                 {action && <div>{action}</div>}
@@ -34,4 +34,3 @@ export function EmptyState({
         </Card>
     );
 }
-

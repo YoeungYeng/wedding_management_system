@@ -2,18 +2,22 @@ import { CheckCircle2, Clock, UserCheck, XCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 interface StatusBadgeProps {
-    status: 'pending' | 'confirmed' | 'declined' | 'attended' | string;
+    status: string;
     showIcon?: boolean;
     className?: string;
 }
 
-export function StatusBadge({ status, showIcon = true, className = '' }: StatusBadgeProps) {
+export function StatusBadge({
+    status,
+    showIcon = true,
+    className = '',
+}: StatusBadgeProps) {
     switch (status) {
         case 'confirmed':
             return (
                 <Badge
-                    variant="default"
-                    className={`bg-emerald-600 hover:bg-emerald-700 text-white gap-1 capitalize text-xs ${className}`}
+                    variant="outline"
+                    className={`gap-1.5 rounded-full border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 capitalize dark:text-emerald-300 ${className}`}
                 >
                     {showIcon && <UserCheck className="size-3" />}
                     <span>Confirmed</span>
@@ -24,9 +28,9 @@ export function StatusBadge({ status, showIcon = true, className = '' }: StatusB
             return (
                 <Badge
                     variant="outline"
-                    className={`border-blue-500 text-blue-700 dark:text-blue-400 gap-1 capitalize text-xs ${className}`}
+                    className={`gap-1.5 rounded-full border-blue-500/25 bg-blue-500/10 px-2.5 py-0.5 text-xs font-semibold text-blue-700 capitalize dark:text-blue-300 ${className}`}
                 >
-                    {showIcon && <CheckCircle2 className="size-3 text-blue-600" />}
+                    {showIcon && <CheckCircle2 className="size-3" />}
                     <span>Attended</span>
                 </Badge>
             );
@@ -34,8 +38,8 @@ export function StatusBadge({ status, showIcon = true, className = '' }: StatusB
         case 'declined':
             return (
                 <Badge
-                    variant="destructive"
-                    className={`gap-1 capitalize text-xs ${className}`}
+                    variant="outline"
+                    className={`gap-1.5 rounded-full border-rose-500/25 bg-rose-500/10 px-2.5 py-0.5 text-xs font-semibold text-rose-700 capitalize dark:text-rose-300 ${className}`}
                 >
                     {showIcon && <XCircle className="size-3" />}
                     <span>Declined</span>
@@ -46,13 +50,12 @@ export function StatusBadge({ status, showIcon = true, className = '' }: StatusB
         default:
             return (
                 <Badge
-                    variant="secondary"
-                    className={`gap-1 capitalize text-xs text-muted-foreground ${className}`}
+                    variant="outline"
+                    className={`gap-1.5 rounded-full border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-800 capitalize dark:text-amber-300 ${className}`}
                 >
-                    {showIcon && <Clock className="size-3 text-amber-500" />}
+                    {showIcon && <Clock className="size-3" />}
                     <span>Pending</span>
                 </Badge>
             );
     }
 }
-

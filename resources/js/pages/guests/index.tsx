@@ -6,12 +6,10 @@ import {
     Plus,
     Search,
     Trash2,
-    UserCheck,
     Users,
 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -57,10 +55,18 @@ interface GuestsIndexProps {
     };
 }
 
-export default function GuestsIndex({ wedding, guests, counts, filters }: GuestsIndexProps) {
+export default function GuestsIndex({
+    guests,
+    counts,
+    filters,
+}: GuestsIndexProps) {
     const [search, setSearch] = useState(filters.search || '');
-    const [selectedStatus, setSelectedStatus] = useState(filters.status || 'all');
-    const [selectedRel, setSelectedRel] = useState(filters.relationship || 'all');
+    const [selectedStatus, setSelectedStatus] = useState(
+        filters.status || 'all',
+    );
+    const [selectedRel, setSelectedRel] = useState(
+        filters.relationship || 'all',
+    );
 
     // Dialog state
     const [isAddOpen, setIsAddOpen] = useState(false);
@@ -90,7 +96,7 @@ export default function GuestsIndex({ wedding, guests, counts, filters }: Guests
                 status: statusVal !== 'all' ? statusVal : undefined,
                 relationship: relVal !== 'all' ? relVal : undefined,
             },
-            { preserveState: true }
+            { preserveState: true },
         );
     };
 
@@ -146,12 +152,16 @@ export default function GuestsIndex({ wedding, guests, counts, filters }: Guests
     };
 
     const handleQuickStatus = (guestId: number, status: string) => {
-        router.patch(`/guests/${guestId}/status`, { status }, { preserveScroll: true });
+        router.patch(
+            `/guests/${guestId}/status`,
+            { status },
+            { preserveScroll: true },
+        );
     };
 
     const copyInviteCode = (code: string | null) => {
         if (!code) return;
-        navigator.clipboard.writeText(code);
+        void navigator.clipboard.writeText(code);
         toast.info(`Invitation Code ${code} copied to clipboard!`);
     };
 
@@ -159,61 +169,96 @@ export default function GuestsIndex({ wedding, guests, counts, filters }: Guests
         <>
             <Head title="Guest Management" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-6 max-w-7xl mx-auto">
+            <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 p-4 md:p-5">
                 {/* Header */}
                 <PageHeader
-                    title="Guest Management (FR-04)"
-                    subtitle="Manage guest lists, invitations, table assignments, and attendance status."
+                    title="Guest Management"
+                    subtitle="Manage guest lists, invitations, table assignments, and attendance status · គ្រប់គ្រងបញ្ជីភ្ញៀវ"
                     icon={Users}
                     action={
-                        <Button onClick={openAddDialog}>
+                        <Button
+                            onClick={openAddDialog}
+                            className="rounded-xl bg-rose-600 text-white shadow-xs hover:bg-rose-700"
+                        >
                             <Plus className="mr-1.5 size-4" />
                             Add New Guest
                         </Button>
                     }
                 />
 
-                {/* Status Badges Filter Bar */}
-                <div className="flex flex-wrap gap-2">
-                    {[
-                        { label: 'All Guests', key: 'all', count: counts.all },
-                        { label: 'Confirmed', key: 'confirmed', count: counts.confirmed },
-                        { label: 'Pending', key: 'pending', count: counts.pending },
-                        { label: 'Declined', key: 'declined', count: counts.declined },
-                        { label: 'Attended', key: 'attended', count: counts.attended },
-                    ].map((tab) => (
-                        <button
-                            key={tab.key}
-                            type="button"
-                            onClick={() => {
-                                setSelectedStatus(tab.key);
-                                applyFilters(search, tab.key, selectedRel);
-                            }}
-                            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                                selectedStatus === tab.key
-                                    ? 'bg-primary text-primary-foreground shadow-xs'
-                                    : 'bg-muted hover:bg-muted/80 text-muted-foreground'
-                            }`}
-                        >
-                            <span>{tab.label}</span>
-                            <span className="rounded-full bg-black/10 dark:bg-white/20 px-1.5 py-0.2 text-[10px]">
-                                {tab.count}
-                            </span>
-                        </button>
-                    ))}
-                </div>
+                {/* Combined Status Tabs & Search Toolbar */}
+                <Card className="gap-0 rounded-2xl border-border/80 py-0 shadow-xs">
+                    <CardContent className="space-y-3 p-3.5 sm:p-4">
+                        <div className="flex flex-wrap gap-2">
+                            {[
+                                {
+                                    label: 'All Guests',
+                                    key: 'all',
+                                    count: counts.all,
+                                },
+                                {
+                                    label: 'Confirmed',
+                                    key: 'confirmed',
+                                    count: counts.confirmed,
+                                },
+                                {
+                                    label: 'Pending',
+                                    key: 'pending',
+                                    count: counts.pending,
+                                },
+                                {
+                                    label: 'Declined',
+                                    key: 'declined',
+                                    count: counts.declined,
+                                },
+                                {
+                                    label: 'Attended',
+                                    key: 'attended',
+                                    count: counts.attended,
+                                },
+                            ].map((tab) => (
+                                <button
+                                    key={tab.key}
+                                    type="button"
+                                    onClick={() => {
+                                        setSelectedStatus(tab.key);
+                                        applyFilters(
+                                            search,
+                                            tab.key,
+                                            selectedRel,
+                                        );
+                                    }}
+                                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
+                                        selectedStatus === tab.key
+                                            ? 'bg-rose-600 text-white shadow-xs'
+                                            : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
+                                    }`}
+                                >
+                                    <span>{tab.label}</span>
+                                    <span
+                                        className={`rounded-full px-2 py-0.5 font-mono text-xs tabular-nums ${
+                                            selectedStatus === tab.key
+                                                ? 'bg-white/20 text-white'
+                                                : 'bg-background/80 text-foreground'
+                                        }`}
+                                    >
+                                        {tab.count}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
 
-                {/* Search & Filter Controls */}
-                <Card>
-                    <CardContent className="p-4">
-                        <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3 sm:flex-row">
+                        <form
+                            onSubmit={handleSearchSubmit}
+                            className="flex flex-col gap-2.5 border-t border-border/60 pt-3 sm:flex-row"
+                        >
                             <div className="relative flex-1">
-                                <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+                                <Search className="absolute top-3 left-3 size-4 text-muted-foreground" />
                                 <Input
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Search by name, phone, or invitation code..."
-                                    className="pl-9"
+                                    className="h-10 rounded-xl pl-9"
                                 />
                             </div>
 
@@ -224,22 +269,38 @@ export default function GuestsIndex({ wedding, guests, counts, filters }: Guests
                                     applyFilters(search, selectedStatus, val);
                                 }}
                             >
-                                <SelectTrigger className="w-full sm:w-44">
+                                <SelectTrigger className="h-10 w-full rounded-xl sm:w-48">
                                     <Filter className="mr-1.5 size-3.5 text-muted-foreground" />
                                     <SelectValue placeholder="Relationship" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">All Relationships</SelectItem>
-                                    <SelectItem value="Family">Family</SelectItem>
-                                    <SelectItem value="Friend">Friend</SelectItem>
-                                    <SelectItem value="Colleague">Colleague</SelectItem>
-                                    <SelectItem value="Groom side">Groom side</SelectItem>
-                                    <SelectItem value="Bride side">Bride side</SelectItem>
+                                    <SelectItem value="all">
+                                        All Relationships
+                                    </SelectItem>
+                                    <SelectItem value="Family">
+                                        Family
+                                    </SelectItem>
+                                    <SelectItem value="Friend">
+                                        Friend
+                                    </SelectItem>
+                                    <SelectItem value="Colleague">
+                                        Colleague
+                                    </SelectItem>
+                                    <SelectItem value="Groom side">
+                                        Groom side
+                                    </SelectItem>
+                                    <SelectItem value="Bride side">
+                                        Bride side
+                                    </SelectItem>
                                     <SelectItem value="VIP">VIP</SelectItem>
                                 </SelectContent>
                             </Select>
 
-                            <Button type="submit" variant="secondary">
+                            <Button
+                                type="submit"
+                                variant="secondary"
+                                className="h-10 rounded-xl px-5"
+                            >
                                 Search
                             </Button>
                         </form>
@@ -247,35 +308,43 @@ export default function GuestsIndex({ wedding, guests, counts, filters }: Guests
                 </Card>
 
                 {/* Guests Table */}
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between py-4">
-                        <CardTitle className="text-base font-semibold">
+                <Card className="gap-0 overflow-hidden rounded-2xl border-border/80 py-0 shadow-xs">
+                    <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 bg-muted/20 px-4 py-3 sm:px-5">
+                        <CardTitle className="text-sm font-bold sm:text-base">
                             Guests List ({guests.total} Total)
                         </CardTitle>
                     </CardHeader>
-                    <CardContent className="p-0 overflow-x-auto">
+                    <CardContent className="overflow-x-auto p-0">
                         <table className="w-full text-left text-sm">
-                            <thead className="bg-muted/50 text-xs uppercase text-muted-foreground border-y">
+                            <thead className="border-b border-border/60 bg-muted/35 text-xs font-bold tracking-wider text-muted-foreground uppercase">
                                 <tr>
-                                    <th className="px-4 py-3 font-medium">Guest Name</th>
-                                    <th className="px-4 py-3 font-medium">Phone</th>
-                                    <th className="px-4 py-3 font-medium">Relationship</th>
-                                    <th className="px-4 py-3 font-medium">Status</th>
-                                    <th className="px-4 py-3 font-medium">Table</th>
-                                    <th className="px-4 py-3 font-medium">Invite Code</th>
-                                    <th className="px-4 py-3 font-medium text-right">Actions</th>
+                                    <th className="px-4 py-3 sm:px-5">
+                                        Guest Name
+                                    </th>
+                                    <th className="px-4 py-3">Phone</th>
+                                    <th className="px-4 py-3">Relationship</th>
+                                    <th className="px-4 py-3">Status</th>
+                                    <th className="px-4 py-3">Table</th>
+                                    <th className="px-4 py-3">Invite Code</th>
+                                    <th className="px-4 py-3 text-right sm:px-5">
+                                        Actions
+                                    </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y">
+                            <tbody className="divide-y divide-border/60">
                                 {guests.data.length === 0 ? (
                                     <tr>
-                                        <td colSpan={7} className="p-8 text-center">
+                                        <td colSpan={7} className="p-0">
                                             <EmptyState
                                                 icon={Users}
                                                 title="No guests match your criteria"
                                                 description="Try adjusting your search query or register a new wedding guest."
+                                                className="rounded-none border-0 shadow-none"
                                                 action={
-                                                    <Button size="sm" onClick={openAddDialog}>
+                                                    <Button
+                                                        size="sm"
+                                                        onClick={openAddDialog}
+                                                    >
                                                         <Plus className="mr-1.5 size-4" />
                                                         Add Guest
                                                     </Button>
@@ -285,72 +354,119 @@ export default function GuestsIndex({ wedding, guests, counts, filters }: Guests
                                     </tr>
                                 ) : (
                                     guests.data.map((guest) => (
-                                        <tr key={guest.id} className="hover:bg-muted/30 transition-colors">
-                                            <td className="px-4 py-3.5">
-                                                <div className="font-medium">{guest.full_name}</div>
-                                                {guest.notes && (
-                                                    <div className="text-xs text-muted-foreground">
-                                                        Note: {guest.notes}
+                                        <tr
+                                            key={guest.id}
+                                            className="transition-colors hover:bg-muted/35"
+                                        >
+                                            <td className="px-4 py-3 sm:px-5">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="flex size-8.5 shrink-0 items-center justify-center rounded-full bg-rose-500/10 font-mono text-xs font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+                                                        {guest.full_name
+                                                            .trim()
+                                                            .slice(0, 2)
+                                                            .toUpperCase() ||
+                                                            '?'}
                                                     </div>
-                                                )}
+                                                    <div>
+                                                        <div className="text-sm font-semibold text-foreground sm:text-base">
+                                                            {guest.full_name}
+                                                        </div>
+                                                        {guest.notes && (
+                                                            <div className="text-xs text-muted-foreground">
+                                                                Note:{' '}
+                                                                {guest.notes}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
                                             </td>
-                                            <td className="px-4 py-3.5 text-muted-foreground">
+                                            <td className="px-4 py-3 font-mono text-xs text-muted-foreground sm:text-sm">
                                                 {guest.phone || '—'}
                                             </td>
-                                            <td className="px-4 py-3.5">
-                                                <span className="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium">
-                                                    {guest.relationship || 'Guest'}
+                                            <td className="px-4 py-3">
+                                                <span className="inline-flex items-center rounded-full border border-border/70 bg-muted/50 px-2.5 py-0.5 text-xs font-semibold text-foreground">
+                                                    {guest.relationship ||
+                                                        'Guest'}
                                                 </span>
                                             </td>
-                                            <td className="px-4 py-3.5">
+                                            <td className="px-4 py-3">
                                                 <Select
                                                     value={guest.status}
-                                                    onValueChange={(val) => handleQuickStatus(guest.id, val)}
+                                                    onValueChange={(val) =>
+                                                        handleQuickStatus(
+                                                            guest.id,
+                                                            val,
+                                                        )
+                                                    }
                                                 >
-                                                    <SelectTrigger className="h-7 w-28 text-xs font-medium capitalize">
+                                                    <SelectTrigger className="h-8 w-30 rounded-full text-xs font-semibold capitalize">
                                                         <SelectValue />
                                                     </SelectTrigger>
                                                     <SelectContent>
-                                                        <SelectItem value="pending">Pending</SelectItem>
-                                                        <SelectItem value="confirmed">Confirmed</SelectItem>
-                                                        <SelectItem value="declined">Declined</SelectItem>
-                                                        <SelectItem value="attended">Attended</SelectItem>
+                                                        <SelectItem value="pending">
+                                                            Pending
+                                                        </SelectItem>
+                                                        <SelectItem value="confirmed">
+                                                            Confirmed
+                                                        </SelectItem>
+                                                        <SelectItem value="declined">
+                                                            Declined
+                                                        </SelectItem>
+                                                        <SelectItem value="attended">
+                                                            Attended
+                                                        </SelectItem>
                                                     </SelectContent>
                                                 </Select>
                                             </td>
-                                            <td className="px-4 py-3.5 font-medium">
+                                            <td className="px-4 py-3 text-sm font-medium">
                                                 {guest.table_number || '—'}
                                             </td>
-                                            <td className="px-4 py-3.5">
+                                            <td className="px-4 py-3">
                                                 {guest.invitation_code ? (
                                                     <button
                                                         type="button"
-                                                        onClick={() => copyInviteCode(guest.invitation_code)}
-                                                        className="inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 font-mono text-xs hover:bg-muted/80"
+                                                        onClick={() =>
+                                                            copyInviteCode(
+                                                                guest.invitation_code,
+                                                            )
+                                                        }
+                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-muted/50 px-2.5 py-1 font-mono text-xs font-semibold transition-colors hover:bg-muted"
                                                         title="Click to copy code"
                                                     >
-                                                        <span>{guest.invitation_code}</span>
+                                                        <span>
+                                                            {
+                                                                guest.invitation_code
+                                                            }
+                                                        </span>
                                                         <Copy className="size-3 text-muted-foreground" />
                                                     </button>
                                                 ) : (
                                                     '—'
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3.5 text-right">
+                                            <td className="px-4 py-3 text-right sm:px-5">
                                                 <div className="flex justify-end gap-1">
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="size-8"
-                                                        onClick={() => openEditDialog(guest)}
+                                                        className="size-8 rounded-lg"
+                                                        onClick={() =>
+                                                            openEditDialog(
+                                                                guest,
+                                                            )
+                                                        }
                                                     >
                                                         <Pencil className="size-3.5" />
                                                     </Button>
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="size-8 text-destructive hover:text-destructive"
-                                                        onClick={() => setDeletingGuest(guest)}
+                                                        className="size-8 rounded-lg text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                                        onClick={() =>
+                                                            setDeletingGuest(
+                                                                guest,
+                                                            )
+                                                        }
                                                     >
                                                         <Trash2 className="size-3.5" />
                                                     </Button>
@@ -373,7 +489,9 @@ export default function GuestsIndex({ wedding, guests, counts, filters }: Guests
                                 variant={link.active ? 'default' : 'outline'}
                                 size="sm"
                                 disabled={!link.url}
-                                onClick={() => link.url && router.visit(link.url)}
+                                onClick={() =>
+                                    link.url && router.visit(link.url)
+                                }
                                 dangerouslySetInnerHTML={{ __html: link.label }}
                             />
                         ))}
@@ -386,27 +504,35 @@ export default function GuestsIndex({ wedding, guests, counts, filters }: Guests
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>
-                            {editingGuest ? 'Edit Guest Details' : 'Register New Guest'}
+                            {editingGuest
+                                ? 'Edit Guest Details'
+                                : 'Register New Guest'}
                         </DialogTitle>
                         <DialogDescription>
-                            Enter guest names, contact, relationship category and table arrangement.
+                            Enter guest names, contact, relationship category
+                            and table arrangement.
                         </DialogDescription>
                     </DialogHeader>
 
                     <form onSubmit={handleFormSubmit} className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="full_name">
-                                Full Name (ឈ្មោះភ្ញៀវ) <span className="text-rose-500">*</span>
+                                Full Name (ឈ្មោះភ្ញៀវ){' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <Input
                                 id="full_name"
                                 value={data.full_name}
-                                onChange={(e) => setData('full_name', e.target.value)}
+                                onChange={(e) =>
+                                    setData('full_name', e.target.value)
+                                }
                                 placeholder="e.g. ហេង ចាន់រិទ្ធ (Heng Chanrith)"
                                 required
                             />
                             {errors.full_name && (
-                                <p className="text-xs text-destructive">{errors.full_name}</p>
+                                <p className="text-xs text-destructive">
+                                    {errors.full_name}
+                                </p>
                             )}
                         </div>
 
@@ -416,29 +542,47 @@ export default function GuestsIndex({ wedding, guests, counts, filters }: Guests
                                 <Input
                                     id="phone"
                                     value={data.phone}
-                                    onChange={(e) => setData('phone', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('phone', e.target.value)
+                                    }
                                     placeholder="012 345 678"
                                 />
                                 {errors.phone && (
-                                    <p className="text-xs text-destructive">{errors.phone}</p>
+                                    <p className="text-xs text-destructive">
+                                        {errors.phone}
+                                    </p>
                                 )}
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="relationship">Relationship</Label>
+                                <Label htmlFor="relationship">
+                                    Relationship
+                                </Label>
                                 <Select
                                     value={data.relationship}
-                                    onValueChange={(val) => setData('relationship', val)}
+                                    onValueChange={(val) =>
+                                        setData('relationship', val)
+                                    }
                                 >
                                     <SelectTrigger>
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="Family">Family</SelectItem>
-                                        <SelectItem value="Friend">Friend</SelectItem>
-                                        <SelectItem value="Colleague">Colleague</SelectItem>
-                                        <SelectItem value="Groom side">Groom side</SelectItem>
-                                        <SelectItem value="Bride side">Bride side</SelectItem>
+                                        <SelectItem value="Family">
+                                            Family
+                                        </SelectItem>
+                                        <SelectItem value="Friend">
+                                            Friend
+                                        </SelectItem>
+                                        <SelectItem value="Colleague">
+                                            Colleague
+                                        </SelectItem>
+                                        <SelectItem value="Groom side">
+                                            Groom side
+                                        </SelectItem>
+                                        <SelectItem value="Bride side">
+                                            Bride side
+                                        </SelectItem>
                                         <SelectItem value="VIP">VIP</SelectItem>
                                     </SelectContent>
                                 </Select>
@@ -447,29 +591,45 @@ export default function GuestsIndex({ wedding, guests, counts, filters }: Guests
 
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="space-y-2">
-                                <Label htmlFor="status">Attendance Status</Label>
+                                <Label htmlFor="status">
+                                    Attendance Status
+                                </Label>
                                 <Select
                                     value={data.status}
-                                    onValueChange={(val: Guest['status']) => setData('status', val)}
+                                    onValueChange={(val: Guest['status']) =>
+                                        setData('status', val)
+                                    }
                                 >
                                     <SelectTrigger>
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="pending">Pending</SelectItem>
-                                        <SelectItem value="confirmed">Confirmed</SelectItem>
-                                        <SelectItem value="declined">Declined</SelectItem>
-                                        <SelectItem value="attended">Attended</SelectItem>
+                                        <SelectItem value="pending">
+                                            Pending
+                                        </SelectItem>
+                                        <SelectItem value="confirmed">
+                                            Confirmed
+                                        </SelectItem>
+                                        <SelectItem value="declined">
+                                            Declined
+                                        </SelectItem>
+                                        <SelectItem value="attended">
+                                            Attended
+                                        </SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="table_number">Table Number</Label>
+                                <Label htmlFor="table_number">
+                                    Table Number
+                                </Label>
                                 <Input
                                     id="table_number"
                                     value={data.table_number}
-                                    onChange={(e) => setData('table_number', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('table_number', e.target.value)
+                                    }
                                     placeholder="e.g. Table 5 / VIP-1"
                                 />
                             </div>
@@ -480,7 +640,9 @@ export default function GuestsIndex({ wedding, guests, counts, filters }: Guests
                             <Input
                                 id="notes"
                                 value={data.notes}
-                                onChange={(e) => setData('notes', e.target.value)}
+                                onChange={(e) =>
+                                    setData('notes', e.target.value)
+                                }
                                 placeholder="Dietary restrictions or special remarks"
                             />
                         </div>
@@ -502,17 +664,24 @@ export default function GuestsIndex({ wedding, guests, counts, filters }: Guests
             </Dialog>
 
             {/* Delete Confirmation Dialog */}
-            <Dialog open={!!deletingGuest} onOpenChange={() => setDeletingGuest(null)}>
+            <Dialog
+                open={!!deletingGuest}
+                onOpenChange={() => setDeletingGuest(null)}
+            >
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>Delete Guest Record</DialogTitle>
                         <DialogDescription>
-                            Are you sure you want to delete <strong>{deletingGuest?.full_name}</strong>?
-                            This action cannot be undone.
+                            Are you sure you want to delete{' '}
+                            <strong>{deletingGuest?.full_name}</strong>? This
+                            action cannot be undone.
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setDeletingGuest(null)}>
+                        <Button
+                            variant="outline"
+                            onClick={() => setDeletingGuest(null)}
+                        >
                             Cancel
                         </Button>
                         <Button variant="destructive" onClick={handleDelete}>
@@ -537,4 +706,3 @@ GuestsIndex.layout = {
         },
     ],
 };
-

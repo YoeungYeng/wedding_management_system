@@ -182,3 +182,34 @@ test('admin can upload and delete a local gallery image', function () {
     expect(Gallery::find($gallery->id))->toBeNull();
     Storage::disk('public')->assertMissing($relativePath);
 });
+
+test('admin can view wedding date in Y-m-d format and upload local banner image', function () {
+    Storage::fake('public');
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $wedding = Wedding::current();
+    $this->actingAs($admin);
+
+    $this->get(route('wedding.edit'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('wedding/edit')
+            ->where('wedding.wedding_date', $wedding->wedding_date->format('Y-m-d'))
+        );
+
+    $banner = UploadedFile::fake()->image('banner.jpg', 1200, 675);
+
+    $this->put(route('wedding.update', $wedding), [
+        'groom_name' => $wedding->groom_name,
+        'bride_name' => $wedding->bride_name,
+        'wedding_date' => '2026-12-20',
+        'location' => $wedding->location,
+        'banner_file' => $banner,
+    ])->assertRedirect();
+
+    $wedding->refresh();
+    expect($wedding->wedding_date->format('Y-m-d'))->toBe('2026-12-20')
+        ->and($wedding->banner_image)->toStartWith('/storage/banners/');
+
+    Storage::disk('public')->assertExists(str_replace('/storage/', '', $wedding->banner_image));
+});

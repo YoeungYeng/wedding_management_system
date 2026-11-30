@@ -6,7 +6,11 @@ import {
     MapPin,
     Phone,
     Save,
+    Upload,
+    X,
 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -24,22 +28,100 @@ interface WeddingEditProps {
     wedding: Wedding;
 }
 
+function normalizeDateInput(dateValue?: string | null): string {
+    if (!dateValue) {
+        return '';
+    }
+    return dateValue.slice(0, 10);
+}
+
 export default function WeddingEdit({ wedding }: WeddingEditProps) {
-    const { data, setData, put, processing, errors } = useForm({
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
+    const [isDragging, setIsDragging] = useState(false);
+
+    const { data, setData, post, processing, errors } = useForm<{
+        _method: 'put';
+        groom_name: string;
+        bride_name: string;
+        wedding_date: string;
+        location: string;
+        venue_address: string;
+        venue_map_url: string;
+        story: string;
+        contact_phone: string;
+        banner_file: File | null;
+        remove_banner: boolean;
+    }>({
+        _method: 'put',
         groom_name: wedding.groom_name || '',
         bride_name: wedding.bride_name || '',
-        wedding_date: wedding.wedding_date || '',
+        wedding_date: normalizeDateInput(wedding.wedding_date),
         location: wedding.location || '',
         venue_address: wedding.venue_address || '',
         venue_map_url: wedding.venue_map_url || '',
         story: wedding.story || '',
         contact_phone: wedding.contact_phone || '',
-        banner_image: wedding.banner_image || '',
+        banner_file: null,
+        remove_banner: false,
     });
+
+    useEffect(() => {
+        return () => {
+            if (localPreviewUrl) {
+                URL.revokeObjectURL(localPreviewUrl);
+            }
+        };
+    }, [localPreviewUrl]);
+
+    const currentBannerPreview = data.remove_banner
+        ? null
+        : localPreviewUrl || wedding.banner_image || null;
+
+    const handleFileSelect = (file: File | null) => {
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+            toast.error(
+                'Please select a valid image file (JPG, PNG, WEBP, GIF).',
+            );
+            return;
+        }
+        if (localPreviewUrl) {
+            URL.revokeObjectURL(localPreviewUrl);
+        }
+        setLocalPreviewUrl(URL.createObjectURL(file));
+        setData('banner_file', file);
+        setData('remove_banner', false);
+    };
+
+    const handleRemoveBanner = () => {
+        if (localPreviewUrl) {
+            URL.revokeObjectURL(localPreviewUrl);
+            setLocalPreviewUrl(null);
+        }
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+        setData('banner_file', null);
+        setData('remove_banner', true);
+    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(`/wedding/${wedding.id}`);
+        post(`/wedding/${wedding.id}`, {
+            forceFormData: true,
+            onSuccess: () => {
+                setData('banner_file', null);
+                setData('remove_banner', false);
+                if (localPreviewUrl) {
+                    URL.revokeObjectURL(localPreviewUrl);
+                    setLocalPreviewUrl(null);
+                }
+                if (fileInputRef.current) {
+                    fileInputRef.current.value = '';
+                }
+            },
+        });
     };
 
     return (
@@ -280,23 +362,115 @@ export default function WeddingEdit({ wedding }: WeddingEditProps) {
                                 )}
                             </div>
 
+                            {/* Local Banner Image Upload (replaces URL input) */}
                             <div className="space-y-1.5">
-                                <Label htmlFor="banner_image">
-                                    Cover / Hero Banner Image URL (តំណភ្ជាប់រូបភាព
-                                    Banner)
+                                <Label htmlFor="banner_file">
+                                    Cover / Hero Banner Image (បង្ហោះរូបភាព Banner
+                                    ពីម៉ាស៊ីន)
                                 </Label>
-                                <Input
-                                    id="banner_image"
-                                    value={data.banner_image}
+
+                                <input
+                                    ref={fileInputRef}
+                                    id="banner_file"
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp,image/gif"
+                                    className="sr-only"
                                     onChange={(e) =>
-                                        setData('banner_image', e.target.value)
+                                        handleFileSelect(
+                                            e.target.files?.[0] ?? null,
+                                        )
                                     }
-                                    placeholder="https://images.unsplash.com/..."
-                                    className="h-10 rounded-xl"
                                 />
-                                {errors.banner_image && (
+
+                                {currentBannerPreview ? (
+                                    <div className="flex flex-col gap-3 rounded-2xl border border-border bg-muted/25 p-3 sm:flex-row sm:items-center">
+                                        <div className="aspect-16/9 w-full shrink-0 overflow-hidden rounded-xl border border-border/70 bg-muted sm:w-44">
+                                            <img
+                                                src={currentBannerPreview}
+                                                alt="Selected banner"
+                                                className="size-full object-cover"
+                                            />
+                                        </div>
+                                        <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                            <div className="min-w-0">
+                                                <div className="truncate text-sm font-semibold text-foreground">
+                                                    {data.banner_file
+                                                        ? data.banner_file.name
+                                                        : 'Current Banner Image'}
+                                                </div>
+                                                <div className="text-xs text-muted-foreground">
+                                                    {data.banner_file
+                                                        ? `${(data.banner_file.size / 1024 / 1024).toFixed(2)} MB • Ready to save`
+                                                        : 'Upload a new image from your computer to replace'}
+                                                </div>
+                                            </div>
+                                            <div className="flex shrink-0 items-center gap-1.5">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="rounded-xl"
+                                                    onClick={() =>
+                                                        fileInputRef.current?.click()
+                                                    }
+                                                >
+                                                    <Upload className="mr-1.5 size-3.5" />
+                                                    Change
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="size-8 rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                                    onClick={handleRemoveBanner}
+                                                    aria-label="Remove banner image"
+                                                >
+                                                    <X className="size-4" />
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            fileInputRef.current?.click()
+                                        }
+                                        onDragOver={(e) => {
+                                            e.preventDefault();
+                                            setIsDragging(true);
+                                        }}
+                                        onDragLeave={() => setIsDragging(false)}
+                                        onDrop={(e) => {
+                                            e.preventDefault();
+                                            setIsDragging(false);
+                                            handleFileSelect(
+                                                e.dataTransfer.files?.[0] ??
+                                                    null,
+                                            );
+                                        }}
+                                        className={`flex w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition ${
+                                            isDragging
+                                                ? 'border-rose-500 bg-rose-50/50 dark:bg-rose-950/20'
+                                                : 'border-border/80 bg-muted/20 hover:border-rose-300 hover:bg-muted/40'
+                                        }`}
+                                    >
+                                        <div className="flex size-10 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                                            <Upload className="size-5" />
+                                        </div>
+                                        <div className="text-sm font-semibold text-foreground">
+                                            Click to upload banner image from
+                                            computer
+                                        </div>
+                                        <div className="text-xs text-muted-foreground">
+                                            JPG, PNG, WEBP, GIF (Max 5MB)
+                                        </div>
+                                    </button>
+                                )}
+
+                                {errors.banner_file && (
                                     <p className="text-xs text-destructive">
-                                        {errors.banner_image}
+                                        {errors.banner_file}
                                     </p>
                                 )}
                             </div>
@@ -325,10 +499,10 @@ export default function WeddingEdit({ wedding }: WeddingEditProps) {
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4 p-5">
-                            {data.banner_image ? (
+                            {currentBannerPreview ? (
                                 <div className="aspect-16/9 w-full overflow-hidden rounded-xl border border-border/70 bg-muted">
                                     <img
-                                        src={data.banner_image}
+                                        src={currentBannerPreview}
                                         alt="Wedding banner preview"
                                         className="size-full object-cover"
                                     />

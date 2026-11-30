@@ -644,9 +644,20 @@ export default function Invitation({
         { id: 'rsvp', icon: MessageCircle, label: 'RSVP' },
     ];
 
+    const heroCoverImage =
+        wedding.banner_image ||
+        gallery[0]?.image_path ||
+        '/images/khmer-wedding-login-bg.jpg';
+
+    const desktopNavItems = dockItems.filter(
+        (item) =>
+            item.id !== 'qr' &&
+            !(item.id === 'gallery' && gallery.length === 0),
+    );
+
     return (
         <div
-            className="relative min-h-screen overflow-x-hidden bg-[#F5F7F0] pb-20 text-[#3A4A28] selection:bg-[#D5DFB8]"
+            className="relative min-h-screen overflow-x-hidden bg-[#F5F7F0] pb-20 text-[#3A4A28] selection:bg-[#D5DFB8] md:pb-8"
             style={{
                 backgroundImage:
                     'radial-gradient(circle at 15% 15%, rgba(217, 229, 200, 0.55) 0%, transparent 45%), radial-gradient(circle at 85% 30%, rgba(226, 236, 238, 0.65) 0%, transparent 48%), radial-gradient(circle at 50% 80%, rgba(235, 228, 206, 0.5) 0%, transparent 50%)',
@@ -676,8 +687,9 @@ export default function Invitation({
             <BotanicalCornerTopRight />
             <BotanicalCornerBottomLeft />
 
-            {/* Top Floating Language Switcher + Sound Toggle */}
-            <header className="sticky top-0 z-40 mx-auto flex max-w-5xl items-center justify-between px-3 pt-2.5 pb-1.5 sm:px-5">
+            {/* Responsive Top Bar: Minimal on Mobile, Full Navigation on Desktop */}
+            <header className="sticky top-0 z-40 mx-auto flex max-w-6xl items-center justify-between gap-3 px-3 pt-2.5 pb-2 sm:px-5">
+                {/* Pill Language Switcher */}
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#D4DFBE] bg-white/90 px-3 py-1.5 shadow-sm backdrop-blur-md">
                     <button
                         type="button"
@@ -717,37 +729,84 @@ export default function Invitation({
                     </button>
                 </div>
 
-                {/* Circular Blush-Pink Audio Button */}
-                <button
-                    type="button"
-                    onClick={toggleMusic}
-                    aria-label={isMusicPlaying ? t.musicPlaying : t.musicPaused}
-                    title={isMusicPlaying ? t.musicPlaying : t.musicPaused}
-                    className={`flex size-10 items-center justify-center rounded-full border shadow-sm backdrop-blur-md transition-all hover:scale-105 active:scale-95 ${
-                        isMusicPlaying
-                            ? 'border-rose-300 bg-rose-100/95 text-rose-600 ring-4 ring-rose-200/40'
-                            : 'border-rose-200/80 bg-rose-50/90 text-rose-500'
-                    }`}
+                {/* Desktop Center Navigation Pills */}
+                <nav
+                    aria-label="Desktop invitation navigation"
+                    className="hidden items-center gap-1 rounded-full border border-[#D4DFBE] bg-white/90 px-2 py-1 shadow-sm backdrop-blur-md md:flex"
                 >
-                    {isMusicPlaying ? (
-                        <Volume2 className="size-4.5 animate-pulse" />
-                    ) : (
-                        <VolumeX className="size-4.5" />
-                    )}
-                </button>
+                    {desktopNavItems.map((item) => {
+                        const Icon = item.icon;
+                        const isActive = activeDock === item.id;
+                        return (
+                            <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => scrollToSection(item.id)}
+                                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all lg:text-sm ${
+                                    isActive
+                                        ? 'bg-[#6E7E49] text-white shadow-xs'
+                                        : 'text-[#4E6132] hover:bg-[#EEF3E4]'
+                                }`}
+                            >
+                                <Icon className="size-3.5" />
+                                <span>{item.label}</span>
+                            </button>
+                        );
+                    })}
+                </nav>
+
+                {/* Right Controls: Desktop Share + Audio Toggle */}
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => setIsInfoOpen(true)}
+                        aria-label="Share invitation"
+                        className="hidden items-center gap-1.5 rounded-full border border-[#D4DFBE] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[#4E6132] shadow-sm backdrop-blur-md transition hover:bg-[#EEF3E4] md:inline-flex"
+                    >
+                        <QrCode className="size-3.5" />
+                        <span>Share</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={toggleMusic}
+                        aria-label={
+                            isMusicPlaying ? t.musicPlaying : t.musicPaused
+                        }
+                        title={isMusicPlaying ? t.musicPlaying : t.musicPaused}
+                        className={`flex h-10 items-center justify-center gap-2 rounded-full border px-2.5 shadow-sm backdrop-blur-md transition-all hover:scale-105 active:scale-95 md:px-3.5 ${
+                            isMusicPlaying
+                                ? 'border-rose-300 bg-rose-100/95 text-rose-600 ring-4 ring-rose-200/40'
+                                : 'border-rose-200/80 bg-rose-50/90 text-rose-500'
+                        }`}
+                    >
+                        {isMusicPlaying ? (
+                            <Volume2 className="size-4.5 animate-pulse" />
+                        ) : (
+                            <VolumeX className="size-4.5" />
+                        )}
+                        <span className="hidden text-xs font-semibold md:inline">
+                            {isMusicPlaying ? t.musicPlaying : t.musicPaused}
+                        </span>
+                    </button>
+                </div>
             </header>
 
-            <main className="relative z-10 mx-auto max-w-5xl space-y-6 px-3 pt-1 sm:px-5">
-                {/* SECTION 1: Traditional Khmer Kbach Invitation Card */}
-                <section id="home" className="scroll-mt-14 text-center">
-                    <div className="relative rounded-3xl border border-[#D4DFBE] bg-white/70 px-4 py-6 shadow-[0_18px_45px_-18px_rgba(74,93,49,0.16)] backdrop-blur-xs sm:px-8 sm:py-7">
+            <main className="relative z-10 mx-auto max-w-6xl space-y-6 px-3 pt-1 sm:px-5">
+                {/* SECTION 1: Mobile Single-Card Hero / Desktop Two-Column Spread */}
+                <section
+                    id="home"
+                    className="grid scroll-mt-16 items-stretch gap-5 lg:grid-cols-12"
+                >
+                    {/* Left: Traditional Khmer Kbach Invitation Card */}
+                    <div className="relative flex flex-col justify-center rounded-3xl border border-[#D4DFBE] bg-white/70 px-4 py-6 text-center shadow-[0_18px_45px_-18px_rgba(74,93,49,0.16)] backdrop-blur-xs sm:px-8 sm:py-7 lg:col-span-7">
                         {/* 4 Traditional Khmer Kbach Corner Ornaments */}
                         <KhmerKbachCorner className="absolute top-1.5 left-1.5 size-11 sm:size-13" />
                         <KhmerKbachCorner className="absolute top-1.5 right-1.5 size-11 scale-x-[-1] sm:size-13" />
                         <KhmerKbachCorner className="absolute bottom-1.5 left-1.5 size-11 scale-y-[-1] sm:size-13" />
                         <KhmerKbachCorner className="absolute right-1.5 bottom-1.5 size-11 scale-[-1] sm:size-13" />
 
-                        <div className="relative z-10 mx-auto max-w-2xl space-y-3.5">
+                        <div className="relative z-10 mx-auto max-w-xl space-y-3.5">
                             {/* Top Royal Khmer Lotus Crest */}
                             <KhmerLotusCrest />
 
@@ -832,7 +891,6 @@ export default function Invitation({
                                     onClick={handleAddToCalendar}
                                     className="group relative inline-flex items-center justify-center px-8 py-2.5 text-sm font-bold text-white transition-transform hover:scale-[1.03] active:scale-[0.98] sm:text-base"
                                 >
-                                    {/* Custom Khmer Kbach Pointed Plaque Silhouette */}
                                     <svg
                                         viewBox="0 0 320 56"
                                         preserveAspectRatio="none"
@@ -863,10 +921,71 @@ export default function Invitation({
                             </div>
                         </div>
                     </div>
+
+                    {/* Right (Desktop Only): Featured Khmer Wedding Portrait + Docked Countdown */}
+                    <div className="hidden flex-col justify-between gap-4 lg:col-span-5 lg:flex">
+                        <div className="relative flex-1 overflow-hidden rounded-3xl border border-[#D4DFBE] bg-white/75 p-3 shadow-sm backdrop-blur-xs">
+                            <div className="relative h-full min-h-[290px] overflow-hidden rounded-2xl">
+                                <img
+                                    src={heroCoverImage}
+                                    alt={`${wedding.groom_name} & ${wedding.bride_name}`}
+                                    className="size-full object-cover"
+                                />
+                                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-5 text-white">
+                                    <div className="font-moul text-sm text-amber-200">
+                                        {t.formalHeader}
+                                    </div>
+                                    <div className="mt-1 font-serif text-xl font-bold">
+                                        {wedding.groom_name} &amp;{' '}
+                                        {wedding.bride_name}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="rounded-3xl border border-[#D4DFBE] bg-white/80 p-4 text-center shadow-xs backdrop-blur-xs">
+                            <h3 className="font-moul mb-3 text-sm text-[#BA861E]">
+                                {t.countdownTitle}
+                            </h3>
+                            <div className="grid grid-cols-4 gap-2">
+                                {[
+                                    { label: t.days, val: timeLeft.days },
+                                    { label: t.hours, val: timeLeft.hours },
+                                    { label: t.minutes, val: timeLeft.minutes },
+                                    { label: t.seconds, val: timeLeft.seconds },
+                                ].map((item, idx) => (
+                                    <div
+                                        key={idx}
+                                        className="rounded-2xl border border-[#DCE4CA] bg-[#FAFBF7] p-2.5"
+                                    >
+                                        <div className="font-mono text-2xl font-extrabold text-[#43552B] tabular-nums">
+                                            {lang === 'km'
+                                                ? toKhmerDigits(
+                                                      String(item.val).padStart(
+                                                          2,
+                                                          '0',
+                                                      ),
+                                                  )
+                                                : String(item.val).padStart(
+                                                      2,
+                                                      '0',
+                                                  )}
+                                        </div>
+                                        <div className="mt-0.5 text-xs font-semibold text-[#7A895F]">
+                                            {item.label}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
                 </section>
 
-                {/* SECTION 2: Countdown Timer */}
-                <section id="countdown" className="scroll-mt-14 text-center">
+                {/* SECTION 2: Mobile/Tablet Countdown Timer (hidden on desktop where it lives in Hero right column) */}
+                <section
+                    id="countdown"
+                    className="scroll-mt-16 text-center lg:hidden"
+                >
                     <div className="space-y-3">
                         <div className="space-y-1">
                             <h2 className="font-moul text-base text-[#BA861E] sm:text-lg">
@@ -904,13 +1023,13 @@ export default function Invitation({
                     </div>
                 </section>
 
-                {/* Two-Column Balanced Grid on Desktop: Schedule+Venue | RSVP */}
+                {/* Row 1 on Desktop: Schedule Timeline (left) & RSVP Form (right) */}
                 <div className="grid items-start gap-6 lg:grid-cols-12">
-                    <div className="space-y-6 lg:col-span-6">
+                    <div className="lg:col-span-6">
                         {/* SECTION 3: Wedding Schedule Timeline */}
                         <section
                             id="schedule"
-                            className="scroll-mt-14 space-y-4"
+                            className="scroll-mt-16 space-y-4"
                         >
                             <div className="space-y-1 text-center">
                                 <h2 className="font-moul text-base text-[#BA861E] sm:text-lg">
@@ -958,52 +1077,11 @@ export default function Invitation({
                                 ))}
                             </div>
                         </section>
-
-                        {/* SECTION 4: Venue & Map */}
-                        <section id="venue" className="scroll-mt-14">
-                            <div className="relative space-y-3 rounded-3xl border border-[#D4DFBE] bg-white/85 p-5 text-center shadow-xs backdrop-blur-xs sm:p-6">
-                                <KhmerKbachCorner className="absolute top-1.5 left-1.5 size-9 sm:size-10" />
-                                <KhmerKbachCorner className="absolute top-1.5 right-1.5 size-9 scale-x-[-1] sm:size-10" />
-
-                                <h2 className="font-moul text-base text-[#BA861E] sm:text-lg">
-                                    {t.venueTitle}
-                                </h2>
-                                <KhmerKbachDivider />
-                                <div className="space-y-1">
-                                    <p className="text-base font-bold text-[#3A4A28] sm:text-lg">
-                                        {wedding.location}
-                                    </p>
-                                    {wedding.venue_address && (
-                                        <p className="mx-auto max-w-md text-xs leading-relaxed text-[#5D6E45] sm:text-sm">
-                                            {wedding.venue_address}
-                                        </p>
-                                    )}
-                                </div>
-                                {wedding.venue_map_url && (
-                                    <div className="pt-1">
-                                        <Button
-                                            asChild
-                                            size="sm"
-                                            className="rounded-full bg-[#6E7E49] px-5 text-white shadow-sm hover:bg-[#5E6D3D]"
-                                        >
-                                            <a
-                                                href={wedding.venue_map_url}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                            >
-                                                <MapPin className="mr-1.5 size-4" />
-                                                {t.venueButton}
-                                            </a>
-                                        </Button>
-                                    </div>
-                                )}
-                            </div>
-                        </section>
                     </div>
 
-                    <div className="space-y-6 lg:col-span-6">
+                    <div className="lg:col-span-6">
                         {/* SECTION 6: RSVP Form */}
-                        <section id="rsvp" className="scroll-mt-14 space-y-4">
+                        <section id="rsvp" className="scroll-mt-16 space-y-4">
                             <div className="space-y-1 text-center">
                                 <h2 className="font-moul text-base text-[#BA861E] sm:text-lg">
                                     {t.rsvpTitle}
@@ -1214,62 +1292,113 @@ export default function Invitation({
                     </div>
                 </div>
 
-                {/* SECTION 5: Photo Gallery */}
-                {gallery.length > 0 && (
-                    <section id="gallery" className="scroll-mt-14 space-y-4">
-                        <div className="space-y-1 text-center">
+                {/* Row 2 on Desktop: Venue & Map + Photo Gallery side-by-side */}
+                <div className="grid items-start gap-6 lg:grid-cols-12">
+                    <section
+                        id="venue"
+                        className={`scroll-mt-16 ${gallery.length > 0 ? 'lg:col-span-5' : 'lg:col-span-12'}`}
+                    >
+                        <div className="relative space-y-3 rounded-3xl border border-[#D4DFBE] bg-white/85 p-5 text-center shadow-xs backdrop-blur-xs sm:p-6">
+                            <KhmerKbachCorner className="absolute top-1.5 left-1.5 size-9 sm:size-10" />
+                            <KhmerKbachCorner className="absolute top-1.5 right-1.5 size-9 scale-x-[-1] sm:size-10" />
+
                             <h2 className="font-moul text-base text-[#BA861E] sm:text-lg">
-                                {t.galleryTitle}
+                                {t.venueTitle}
                             </h2>
                             <KhmerKbachDivider />
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-                            {gallery.map((photo) => (
-                                <button
-                                    key={photo.id}
-                                    type="button"
-                                    onClick={() =>
-                                        setLightboxImage(photo.image_path)
-                                    }
-                                    className="group relative aspect-square overflow-hidden rounded-2xl border border-[#D4DFBE] bg-white shadow-xs transition hover:shadow-md"
-                                >
-                                    <img
-                                        src={photo.image_path}
-                                        alt={photo.caption || 'Wedding memory'}
-                                        className="size-full object-cover transition duration-500 group-hover:scale-105"
-                                    />
-                                </button>
-                            ))}
-                        </div>
-
-                        <Dialog
-                            open={!!lightboxImage}
-                            onOpenChange={() => setLightboxImage(null)}
-                        >
-                            <DialogContent className="max-w-3xl border-none bg-black/90 p-2 text-white">
-                                {lightboxImage && (
-                                    <div className="relative">
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                setLightboxImage(null)
-                                            }
-                                            className="absolute top-2 right-2 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/80"
-                                        >
-                                            <X className="size-5" />
-                                        </button>
-                                        <img
-                                            src={lightboxImage}
-                                            alt="Pre-wedding preview"
-                                            className="max-h-[85vh] w-full rounded-lg object-contain"
-                                        />
-                                    </div>
+                            <div className="space-y-1">
+                                <p className="text-base font-bold text-[#3A4A28] sm:text-lg">
+                                    {wedding.location}
+                                </p>
+                                {wedding.venue_address && (
+                                    <p className="mx-auto max-w-md text-xs leading-relaxed text-[#5D6E45] sm:text-sm">
+                                        {wedding.venue_address}
+                                    </p>
                                 )}
-                            </DialogContent>
-                        </Dialog>
+                            </div>
+                            {wedding.venue_map_url && (
+                                <div className="pt-1">
+                                    <Button
+                                        asChild
+                                        size="sm"
+                                        className="rounded-full bg-[#6E7E49] px-5 text-white shadow-sm hover:bg-[#5E6D3D]"
+                                    >
+                                        <a
+                                            href={wedding.venue_map_url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                        >
+                                            <MapPin className="mr-1.5 size-4" />
+                                            {t.venueButton}
+                                        </a>
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
                     </section>
-                )}
+
+                    {gallery.length > 0 && (
+                        <section
+                            id="gallery"
+                            className="scroll-mt-16 space-y-4 lg:col-span-7"
+                        >
+                            <div className="space-y-1 text-center">
+                                <h2 className="font-moul text-base text-[#BA861E] sm:text-lg">
+                                    {t.galleryTitle}
+                                </h2>
+                                <KhmerKbachDivider />
+                            </div>
+
+                            <div className="flex flex-wrap justify-center gap-3">
+                                {gallery.map((photo) => (
+                                    <button
+                                        key={photo.id}
+                                        type="button"
+                                        onClick={() =>
+                                            setLightboxImage(photo.image_path)
+                                        }
+                                        className="group relative aspect-square w-[calc(50%-0.375rem)] overflow-hidden rounded-2xl border border-[#D4DFBE] bg-white shadow-xs transition hover:shadow-md sm:w-44"
+                                    >
+                                        <img
+                                            src={photo.image_path}
+                                            alt={
+                                                photo.caption ||
+                                                'Wedding memory'
+                                            }
+                                            className="size-full object-cover transition duration-500 group-hover:scale-105"
+                                        />
+                                    </button>
+                                ))}
+                            </div>
+
+                            <Dialog
+                                open={!!lightboxImage}
+                                onOpenChange={() => setLightboxImage(null)}
+                            >
+                                <DialogContent className="max-w-3xl border-none bg-black/90 p-2 text-white">
+                                    {lightboxImage && (
+                                        <div className="relative">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setLightboxImage(null)
+                                                }
+                                                className="absolute top-2 right-2 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/80"
+                                            >
+                                                <X className="size-5" />
+                                            </button>
+                                            <img
+                                                src={lightboxImage}
+                                                alt="Pre-wedding preview"
+                                                className="max-h-[85vh] w-full rounded-lg object-contain"
+                                            />
+                                        </div>
+                                    )}
+                                </DialogContent>
+                            </Dialog>
+                        </section>
+                    )}
+                </div>
 
                 {/* Footer */}
                 <footer className="space-y-1.5 pt-1 pb-2 text-center text-xs text-[#6B7A52]">
@@ -1283,8 +1412,8 @@ export default function Invitation({
                 </footer>
             </main>
 
-            {/* Bottom Floating Navigation Dock + Scroll-to-Top Button */}
-            <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 mx-auto flex max-w-2xl items-center justify-center gap-3 px-4">
+            {/* Bottom Floating Navigation Dock + Scroll-to-Top Button (Responsive Mobile Only) */}
+            <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 mx-auto flex max-w-2xl items-center justify-center gap-3 px-4 md:hidden">
                 <nav
                     aria-label="Invitation sections"
                     className="pointer-events-auto flex items-center gap-1 rounded-full border border-[#DCE4CA] bg-white/95 px-2.5 py-1.5 shadow-xl shadow-[#3A4A28]/10 backdrop-blur-md sm:gap-2"

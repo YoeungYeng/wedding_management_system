@@ -51,7 +51,7 @@ class Wedding extends Model
     protected function casts(): array
     {
         return [
-            'wedding_date' => 'date',
+            'wedding_date' => 'date:Y-m-d',
         ];
     }
 

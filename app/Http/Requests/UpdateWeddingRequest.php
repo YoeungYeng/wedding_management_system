@@ -31,7 +31,8 @@ class UpdateWeddingRequest extends FormRequest
             'venue_map_url' => ['nullable', 'string', 'max:500'],
             'story' => ['nullable', 'string'],
             'contact_phone' => ['nullable', 'string', 'max:255'],
-            'banner_image' => ['nullable', 'string', 'max:1000'],
+            'banner_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:5120'],
+            'remove_banner' => ['nullable', 'boolean'],
         ];
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\GalleryController;
@@ -10,6 +11,8 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\RsvpController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\ServiceBookingController;
+use App\Http\Controllers\ServicePackageController;
 use App\Http\Controllers\WeddingController;
 use App\Http\Controllers\WeddingMusicController;
 use Illuminate\Support\Facades\Route;
@@ -37,11 +40,25 @@ Route::middleware(['auth'])->group(function () {
     // Monetary Gifts
     Route::resource('gifts', GiftController::class)->except(['create', 'show', 'edit']);
 
-    // Expenses
+    // Expenses & Budget
+    Route::patch('/expenses/budget', [ExpenseController::class, 'updateBudget'])->name('expenses.budget.update');
     Route::resource('expenses', ExpenseController::class)->except(['create', 'show', 'edit']);
 
-    // Schedules
+    // Schedules & Preparation Checklist
     Route::resource('schedules', ScheduleController::class)->except(['create', 'show', 'edit']);
+    Route::post('/checklists', [ChecklistController::class, 'store'])->name('checklists.store');
+    Route::put('/checklists/{checklist}', [ChecklistController::class, 'update'])->name('checklists.update');
+    Route::patch('/checklists/{checklist}/toggle', [ChecklistController::class, 'toggle'])->name('checklists.toggle');
+    Route::delete('/checklists/{checklist}', [ChecklistController::class, 'destroy'])->name('checklists.destroy');
+
+    // Service Packages & Bookings
+    Route::get('/services', [ServicePackageController::class, 'index'])->name('services.index');
+    Route::post('/services/packages', [ServicePackageController::class, 'store'])->name('services.packages.store');
+    Route::put('/services/packages/{servicePackage}', [ServicePackageController::class, 'update'])->name('services.packages.update');
+    Route::delete('/services/packages/{servicePackage}', [ServicePackageController::class, 'destroy'])->name('services.packages.destroy');
+    Route::post('/services/bookings', [ServiceBookingController::class, 'store'])->name('services.bookings.store');
+    Route::patch('/services/bookings/{booking}/status', [ServiceBookingController::class, 'updateStatus'])->name('services.bookings.status');
+    Route::delete('/services/bookings/{booking}', [ServiceBookingController::class, 'destroy'])->name('services.bookings.destroy');
 
     // Photo Gallery
     Route::resource('gallery', GalleryController::class)->except(['create', 'show', 'edit']);

@@ -10,6 +10,8 @@ export interface Wedding {
     story: string | null;
     slug: string;
     banner_image: string | null;
+    budget_usd: number | string;
+    budget_khr: number | string;
     contact_phone: string | null;
     created_at?: string;
     updated_at?: string;
@@ -60,10 +62,66 @@ export interface Expense {
     category: string;
     title: string;
     amount: number | string;
+    paid_amount: number | string;
+    payment_status: 'unpaid' | 'partial' | 'paid';
     currency: 'USD' | 'KHR';
     expense_date: string;
+    due_date: string | null;
     paid_to: string | null;
     description: string | null;
+}
+
+export interface ServicePackage {
+    id: number;
+    name: string;
+    khmer_name: string | null;
+    category: string;
+    provider_name: string;
+    price_usd: number | string;
+    price_khr: number | string;
+    description: string | null;
+    features: string[] | null;
+    contact_phone: string | null;
+    is_featured: boolean;
+    is_active: boolean;
+}
+
+export interface ServiceBooking {
+    id: number;
+    wedding_id: number;
+    service_package_id: number;
+    booking_date: string;
+    status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
+    agreed_price_usd: number | string;
+    agreed_price_khr: number | string;
+    notes: string | null;
+    booked_by: number | null;
+    service_package?: ServicePackage | null;
+    booker?: { id: number; name: string } | null;
+}
+
+export interface WeddingChecklist {
+    id: number;
+    wedding_id: number;
+    title: string;
+    category: string;
+    due_date: string | null;
+    priority: 'low' | 'medium' | 'high';
+    assigned_to: string | null;
+    is_completed: boolean;
+    completed_at: string | null;
+    notes: string | null;
+}
+
+export interface ActivityLogItem {
+    id: number;
+    wedding_id: number | null;
+    user_id: number | null;
+    module: string;
+    action: string;
+    description: string;
+    created_at: string;
+    user?: { id: number; name: string } | null;
 }
 
 export interface Schedule {

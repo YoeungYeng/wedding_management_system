@@ -2,14 +2,18 @@
 
 namespace Database\Seeders;
 
+use App\Models\ActivityLog;
 use App\Models\Expense;
 use App\Models\Gallery;
 use App\Models\Gift;
 use App\Models\Guest;
 use App\Models\Rsvp;
 use App\Models\Schedule;
+use App\Models\ServiceBooking;
+use App\Models\ServicePackage;
 use App\Models\User;
 use App\Models\Wedding;
+use App\Models\WeddingChecklist;
 use App\Models\WeddingTrack;
 use Carbon\Carbon;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -332,11 +336,24 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
-        foreach ($expenses as $exp) {
+        foreach ($expenses as $index => $exp) {
+            $paymentDefaults = $index === 0
+                ? ['payment_status' => 'partial', 'paid_amount' => 1900.00, 'due_date' => Carbon::now()->addDays(4)->format('Y-m-d')]
+                : ($index === 2
+                    ? ['payment_status' => 'unpaid', 'paid_amount' => 0.00, 'due_date' => Carbon::now()->addDays(2)->format('Y-m-d')]
+                    : ['payment_status' => 'paid', 'paid_amount' => $exp['amount'], 'due_date' => null]);
+
             Expense::firstOrCreate(
                 ['wedding_id' => $wedding->id, 'title' => $exp['title']],
-                array_merge($exp, ['wedding_id' => $wedding->id])
+                array_merge($exp, $paymentDefaults, ['wedding_id' => $wedding->id])
             );
+        }
+
+        if ((float) $wedding->budget_usd === 0.0 && (float) $wedding->budget_khr === 0.0) {
+            $wedding->update([
+                'budget_usd' => 9500.00,
+                'budget_khr' => 8000000.00,
+            ]);
         }
 
         // 6. Create Sample Gallery Photos
@@ -410,5 +427,201 @@ class DatabaseSeeder extends Seeder
                 'volume' => 55,
             ]
         );
+
+        // 8. Seed Wedding Service Packages & Bookings
+        $packages = [
+            [
+                'name' => 'Royal Khmer Hall & 20-Table Banquet',
+                'khmer_name' => 'កញ្ចប់សាលមហោស្រព និងភោជនីយដ្ឋាន ២០ តុ',
+                'category' => 'Venue & Catering',
+                'provider_name' => 'The Premier Centre Sen Sok',
+                'price_usd' => 6800.00,
+                'price_khr' => 0,
+                'contact_phone' => '023 900 888',
+                'is_featured' => true,
+                'description' => 'Grand ballroom rental with 8-course Chinese-Khmer banquet menu, LED backdrop screen, and VIP waiting room.',
+                'features' => ['20 Banquet Tables (8 courses)', 'Full LED Stage & Sound System', 'VIP Bridal Suite', 'Free Valet Parking'],
+            ],
+            [
+                'name' => 'Garden Courtyard Reception (20 Tables)',
+                'khmer_name' => 'កញ្ចប់សួនច្បារ និងតុអាហារ ២០ តុ',
+                'category' => 'Venue & Catering',
+                'provider_name' => 'Chroy Changvar Riverside Villa',
+                'price_usd' => 5400.00,
+                'price_khr' => 0,
+                'contact_phone' => '012 778 990',
+                'is_featured' => false,
+                'description' => 'Open-air riverside reception hall with customized 7-course menu and fairy light canopy.',
+                'features' => ['20 Tables (7 courses)', 'Fairy Light Garden Canopy', 'Welcome Cocktail Station', 'Standard Audio System'],
+            ],
+            [
+                'name' => 'Romdoul Fresh Floral Arch & Stage',
+                'khmer_name' => 'កញ្ចប់តុបតែងផ្កាស្រស់ និងក្លោងទ្វារពិធី',
+                'category' => 'Decoration & Flowers',
+                'provider_name' => 'Romdoul Wedding Flora',
+                'price_usd' => 1450.00,
+                'price_khr' => 0,
+                'contact_phone' => '015 334 221',
+                'is_featured' => true,
+                'description' => 'Handcrafted white orchid & jasmine stage installation, entrance arch, gallery aisle, and bridal bouquets.',
+                'features' => ['Fresh Jasmine & Rose Backdrop', 'Grand Entrance Floral Arch', '20 Table Centerpieces', 'Bride & Bridesmaid Bouquets'],
+            ],
+            [
+                'name' => 'Angkor Cinema Full-Day Photo & Drone',
+                'khmer_name' => 'កញ្ចប់ថតរូប និងវីដេអូ 4K ពេញមួយថ្ងៃ',
+                'category' => 'Photography & Video',
+                'provider_name' => 'Angkor Visual Studio',
+                'price_usd' => 980.00,
+                'price_khr' => 0,
+                'contact_phone' => '077 654 321',
+                'is_featured' => true,
+                'description' => 'Morning traditional ceremony through evening reception coverage with drone aerial shots and same-day edit reel.',
+                'features' => ['2 Lead Photographers', '2 Cinema Videographers + Drone', 'Same-Day Highlight Edit', 'Printed Luxury Album'],
+            ],
+            [
+                'name' => 'Tep Apsara Royal Silk Attire & Makeup',
+                'khmer_name' => 'កញ្ចប់ឈុតប្រពៃណីខ្មែរ និងផាត់មុខកូនក្រមុំ',
+                'category' => 'Attire & Makeup',
+                'provider_name' => 'Tep Apsara Bridal House',
+                'price_usd' => 750.00,
+                'price_khr' => 3000000,
+                'contact_phone' => '089 554 112',
+                'is_featured' => false,
+                'description' => '4 traditional Khmer silk Hol/Phamuong ceremony sets, evening gown & tuxedo, and full-day bridal styling.',
+                'features' => ['4 Khmer Traditional Sets', '1 Evening Gown & Tuxedo', 'Crown & Gold Jewelry Props', 'All-Day Hair & Makeup Artist'],
+            ],
+            [
+                'name' => 'Kinnari Mahori & Live Acoustic Band',
+                'khmer_name' => 'កញ្ចប់ភ្លេងការបុរាណ និងតន្ត្រីសម័យ',
+                'category' => 'Music & Entertainment',
+                'provider_name' => 'Kinnari Music Ensemble',
+                'price_usd' => 620.00,
+                'price_khr' => 2480000,
+                'contact_phone' => '092 331 445',
+                'is_featured' => false,
+                'description' => 'Authentic morning Pleng Ka ensemble for rituals paired with a bilingual MC and 5-piece evening band.',
+                'features' => ['Morning Traditional Pleng Ka', 'Bilingual Khmer/English MC', '5-Piece Evening Live Band', 'DJ Transition Set'],
+            ],
+        ];
+
+        $createdPackages = [];
+        foreach ($packages as $pkg) {
+            $createdPackages[] = ServicePackage::firstOrCreate(
+                ['name' => $pkg['name'], 'provider_name' => $pkg['provider_name']],
+                $pkg
+            );
+        }
+
+        if (isset($createdPackages[0])) {
+            ServiceBooking::firstOrCreate(
+                [
+                    'wedding_id' => $wedding->id,
+                    'service_package_id' => $createdPackages[0]->id,
+                    'booking_date' => $wedding->wedding_date->format('Y-m-d'),
+                ],
+                [
+                    'status' => 'confirmed',
+                    'agreed_price_usd' => $createdPackages[0]->price_usd,
+                    'agreed_price_khr' => $createdPackages[0]->price_khr,
+                    'notes' => 'Confirmed Building A Ballroom with 50% initial deposit paid.',
+                ]
+            );
+        }
+
+        if (isset($createdPackages[2])) {
+            ServiceBooking::firstOrCreate(
+                [
+                    'wedding_id' => $wedding->id,
+                    'service_package_id' => $createdPackages[2]->id,
+                    'booking_date' => $wedding->wedding_date->format('Y-m-d'),
+                ],
+                [
+                    'status' => 'pending',
+                    'agreed_price_usd' => $createdPackages[2]->price_usd,
+                    'agreed_price_khr' => $createdPackages[2]->price_khr,
+                    'notes' => 'Awaiting final floral color palette confirmation (sage & gold).',
+                ]
+            );
+        }
+
+        // 9. Seed Preparation Checklist Items
+        $checklistItems = [
+            [
+                'title' => 'Confirm final banquet menu & 20-table floor plan (បញ្ជាក់មុខម្ហូប និងប្លង់តុ)',
+                'category' => 'Venue & Catering',
+                'due_date' => Carbon::now()->addDays(5)->format('Y-m-d'),
+                'priority' => 'high',
+                'assigned_to' => 'Sok Dara',
+                'is_completed' => true,
+                'completed_at' => Carbon::now()->subDays(2),
+                'notes' => 'VIP-1 and Honor-1 placed closest to main stage.',
+            ],
+            [
+                'title' => 'Finalize guest seating list & print QR place cards (បិទបញ្ជីភ្ញៀវ និងកាតតុ)',
+                'category' => 'Invitations & Guests',
+                'due_date' => Carbon::now()->addDays(7)->format('Y-m-d'),
+                'priority' => 'high',
+                'assigned_to' => 'Chea Sophea',
+                'is_completed' => false,
+                'notes' => 'Verify confirmed RSVP headcounts before printing.',
+            ],
+            [
+                'title' => 'Prepare Bai Sey, fruit trays, and monk offerings (រៀបចំបាយសី និងគ្រឿងសក្ការៈ)',
+                'category' => 'Ceremony Rituals',
+                'due_date' => Carbon::now()->addDays(10)->format('Y-m-d'),
+                'priority' => 'high',
+                'assigned_to' => 'Achar & Elders',
+                'is_completed' => false,
+                'notes' => 'Morning procession begins promptly at 06:30 AM.',
+            ],
+            [
+                'title' => 'Final fitting for Khmer traditional silk sets (ល្បងឈុតប្រពៃណីចុងក្រោយ)',
+                'category' => 'Attire & Makeup',
+                'due_date' => Carbon::now()->addDays(6)->format('Y-m-d'),
+                'priority' => 'medium',
+                'assigned_to' => 'Chea Sophea',
+                'is_completed' => false,
+                'notes' => 'Confirm hairpiece and gold belt accessories.',
+            ],
+            [
+                'title' => 'Test sound system and morning Pleng Ka playlist (សាកល្បងប្រព័ន្ធសម្លេង)',
+                'category' => 'General',
+                'due_date' => Carbon::now()->addDays(12)->format('Y-m-d'),
+                'priority' => 'medium',
+                'assigned_to' => 'Kinnari Team',
+                'is_completed' => true,
+                'completed_at' => Carbon::now()->subDay(),
+                'notes' => 'Background digital invitation audio uploaded and active.',
+            ],
+        ];
+
+        foreach ($checklistItems as $item) {
+            WeddingChecklist::firstOrCreate(
+                ['wedding_id' => $wedding->id, 'title' => $item['title']],
+                array_merge($item, ['wedding_id' => $wedding->id])
+            );
+        }
+
+        // 10. Seed Initial Activity Log Entries
+        if (ActivityLog::where('wedding_id', $wedding->id)->count() === 0) {
+            ActivityLog::create([
+                'wedding_id' => $wedding->id,
+                'module' => 'Bookings',
+                'action' => 'booked',
+                'description' => 'Confirmed booking for Royal Khmer Hall & 20-Table Banquet',
+            ]);
+            ActivityLog::create([
+                'wedding_id' => $wedding->id,
+                'module' => 'Budget',
+                'action' => 'budget_updated',
+                'description' => 'Initialized wedding budget targets ($9,500 USD / 8,000,000 KHR)',
+            ]);
+            ActivityLog::create([
+                'wedding_id' => $wedding->id,
+                'module' => 'Checklist',
+                'action' => 'completed',
+                'description' => 'Completed task: Confirm final banquet menu & 20-table floor plan',
+            ]);
+        }
     }
 }

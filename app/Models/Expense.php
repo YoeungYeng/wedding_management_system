@@ -27,8 +27,11 @@ use Illuminate\Support\Carbon;
     'category',
     'title',
     'amount',
+    'paid_amount',
+    'payment_status',
     'currency',
     'expense_date',
+    'due_date',
     'paid_to',
     'description',
 ])]
@@ -41,7 +44,9 @@ class Expense extends Model
     {
         return [
             'amount' => 'decimal:2',
-            'expense_date' => 'date',
+            'paid_amount' => 'decimal:2',
+            'expense_date' => 'date:Y-m-d',
+            'due_date' => 'date:Y-m-d',
         ];
     }
 

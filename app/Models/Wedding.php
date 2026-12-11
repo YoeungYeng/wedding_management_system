@@ -24,6 +24,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $story
  * @property string $slug
  * @property string|null $banner_image
+ * @property string $budget_usd
+ * @property string $budget_khr
  * @property string|null $contact_phone
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -39,6 +41,8 @@ use Illuminate\Support\Carbon;
     'story',
     'slug',
     'banner_image',
+    'budget_usd',
+    'budget_khr',
     'contact_phone',
 ])]
 class Wedding extends Model
@@ -53,6 +57,8 @@ class Wedding extends Model
     {
         return [
             'wedding_date' => 'date:Y-m-d',
+            'budget_usd' => 'decimal:2',
+            'budget_khr' => 'decimal:0',
         ];
     }
 
@@ -110,6 +116,30 @@ class Wedding extends Model
     public function schedules(): HasMany
     {
         return $this->hasMany(Schedule::class)->orderBy('start_time');
+    }
+
+    /**
+     * @return HasMany<WeddingChecklist, $this>
+     */
+    public function checklists(): HasMany
+    {
+        return $this->hasMany(WeddingChecklist::class)->orderBy('is_completed')->orderBy('due_date');
+    }
+
+    /**
+     * @return HasMany<ServiceBooking, $this>
+     */
+    public function serviceBookings(): HasMany
+    {
+        return $this->hasMany(ServiceBooking::class)->latest('booking_date');
+    }
+
+    /**
+     * @return HasMany<ActivityLog, $this>
+     */
+    public function activityLogs(): HasMany
+    {
+        return $this->hasMany(ActivityLog::class)->latest();
     }
 
     /**

@@ -35,6 +35,31 @@ export function StatusBadge({
                 </Badge>
             );
 
+        case 'paid':
+        case 'completed':
+            return (
+                <Badge
+                    variant="outline"
+                    className={`gap-1.5 rounded-full border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 capitalize dark:text-emerald-300 ${className}`}
+                >
+                    {showIcon && <CheckCircle2 className="size-3" />}
+                    <span>{status}</span>
+                </Badge>
+            );
+
+        case 'partial':
+            return (
+                <Badge
+                    variant="outline"
+                    className={`gap-1.5 rounded-full border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-800 capitalize dark:text-amber-300 ${className}`}
+                >
+                    {showIcon && <Clock className="size-3" />}
+                    <span>Partial</span>
+                </Badge>
+            );
+
+        case 'unpaid':
+        case 'cancelled':
         case 'declined':
             return (
                 <Badge
@@ -42,7 +67,7 @@ export function StatusBadge({
                     className={`gap-1.5 rounded-full border-rose-500/25 bg-rose-500/10 px-2.5 py-0.5 text-xs font-semibold text-rose-700 capitalize dark:text-rose-300 ${className}`}
                 >
                     {showIcon && <XCircle className="size-3" />}
-                    <span>Declined</span>
+                    <span>{status}</span>
                 </Badge>
             );
 

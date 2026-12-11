@@ -1,12 +1,17 @@
 <?php
 
+use App\Models\ActivityLog;
 use App\Models\Expense;
 use App\Models\Gallery;
 use App\Models\Gift;
 use App\Models\Guest;
 use App\Models\Rsvp;
+use App\Models\Schedule;
+use App\Models\ServiceBooking;
+use App\Models\ServicePackage;
 use App\Models\User;
 use App\Models\Wedding;
+use App\Models\WeddingChecklist;
 use App\Models\WeddingTrack;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -272,4 +277,162 @@ test('admin can upload, customize, activate, and delete wedding music tracks', f
     $this->delete(route('music.destroy', $track))->assertRedirect();
     expect(WeddingTrack::find($track->id))->toBeNull();
     Storage::disk('public')->assertMissing($relativePath);
+});
+
+test('admin can create service packages, book them, and prevent double booking on the same date', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $wedding = Wedding::current();
+    $this->actingAs($admin);
+
+    $this->post(route('services.packages.store'), [
+        'name' => 'Golden Heritage Decor',
+        'khmer_name' => 'កញ្ចប់តុបតែងមាស',
+        'category' => 'Decoration & Flowers',
+        'provider_name' => 'Apsara Decor Studio',
+        'price_usd' => 1500,
+        'price_khr' => 0,
+        'features' => ['Floral Arch', 'Stage Backdrop'],
+    ])->assertRedirect();
+
+    $package = ServicePackage::where('name', 'Golden Heritage Decor')->first();
+    expect($package)->not->toBeNull();
+
+    // First booking succeeds
+    $this->post(route('services.bookings.store'), [
+        'service_package_id' => $package->id,
+        'booking_date' => '2026-12-10',
+        'agreed_price_usd' => 1450,
+        'agreed_price_khr' => 0,
+        'notes' => 'Morning & evening setup',
+    ])->assertRedirect();
+
+    $booking = ServiceBooking::where('wedding_id', $wedding->id)
+        ->where('service_package_id', $package->id)
+        ->first();
+    expect($booking)->not->toBeNull()
+        ->and($booking->status)->toBe('pending');
+
+    // Duplicate booking for same package and date must fail validation
+    $this->post(route('services.bookings.store'), [
+        'service_package_id' => $package->id,
+        'booking_date' => '2026-12-10',
+        'agreed_price_usd' => 1450,
+        'agreed_price_khr' => 0,
+    ])->assertSessionHasErrors('booking_date');
+
+    // Confirm status updates cleanly
+    $this->patch(route('services.bookings.status', $booking), [
+        'status' => 'confirmed',
+    ])->assertRedirect();
+
+    expect($booking->fresh()->status)->toBe('confirmed');
+
+    // Services index filters & props render cleanly
+    $this->get(route('services.index', ['search' => 'Heritage']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('services/index')
+            ->has('packages', 1)
+            ->has('bookings')
+        );
+});
+
+test('admin can set wedding budget, track partial payments, and receive over-budget and due alerts', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $wedding = Wedding::current();
+    $this->actingAs($admin);
+
+    $this->patch(route('expenses.budget.update'), [
+        'budget_usd' => 1000,
+        'budget_khr' => 4000000,
+    ])->assertRedirect();
+
+    expect((float) $wedding->fresh()->budget_usd)->toBe(1000.0);
+
+    $this->post(route('expenses.store'), [
+        'category' => 'Venue & Catering',
+        'title' => 'Hall Advance Deposit',
+        'amount' => 1200,
+        'payment_status' => 'partial',
+        'paid_amount' => 500,
+        'currency' => 'USD',
+        'expense_date' => now()->format('Y-m-d'),
+        'due_date' => now()->addDays(2)->format('Y-m-d'),
+        'paid_to' => 'Premier Centre',
+    ])->assertRedirect();
+
+    $expense = Expense::where('title', 'Hall Advance Deposit')->first();
+    expect($expense)->not->toBeNull()
+        ->and($expense->payment_status)->toBe('partial')
+        ->and((float) $expense->paid_amount)->toBe(500.0);
+
+    $this->get(route('expenses.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('expenses/index')
+            ->where('budgetSummary.over_budget_usd', true)
+            ->has('upcomingAlerts', 1)
+        );
+});
+
+test('schedule creation prevents overlapping time slots and preparation checklist supports toggling', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $wedding = Wedding::current();
+    $this->actingAs($admin);
+
+    $this->post(route('schedules.store'), [
+        'title' => 'Morning Procession',
+        'start_time' => '07:00',
+        'end_time' => '08:30',
+        'location' => 'Main Gate',
+    ])->assertRedirect();
+
+    // Overlapping 08:00 - 09:00 must be rejected
+    $this->post(route('schedules.store'), [
+        'title' => 'Conflicting Ritual',
+        'start_time' => '08:00',
+        'end_time' => '09:00',
+    ])->assertSessionHasErrors('start_time');
+
+    // Non-overlapping 09:00 - 10:00 succeeds
+    $this->post(route('schedules.store'), [
+        'title' => 'Hair Cutting Ceremony',
+        'start_time' => '09:00',
+        'end_time' => '10:00',
+    ])->assertRedirect();
+
+    expect(Schedule::where('wedding_id', $wedding->id)->count())->toBe(2);
+
+    // Checklist create & toggle
+    $this->post(route('checklists.store'), [
+        'title' => 'Confirm VIP seating cards',
+        'category' => 'Invitations & Guests',
+        'priority' => 'high',
+        'assigned_to' => 'Sok Dara',
+    ])->assertRedirect();
+
+    $task = WeddingChecklist::where('title', 'Confirm VIP seating cards')->first();
+    expect($task)->not->toBeNull()
+        ->and($task->is_completed)->toBeFalse();
+
+    $this->patch(route('checklists.toggle', $task))->assertRedirect();
+    expect($task->fresh()->is_completed)->toBeTrue();
+});
+
+test('summary reports expose service bookings, budget metrics, checklist stats, and activity logs', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin);
+
+    ActivityLog::record('Wedding', 'updated', 'Updated ceremony details for summary test');
+
+    $this->get(route('reports.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('reports/index')
+            ->has('bookingSummary')
+            ->has('checklistSummary')
+            ->has('financialSummary.budget_usd')
+            ->has('financialSummary.unpaid_usd')
+            ->has('activityLogs')
+        );
 });

@@ -11,6 +11,7 @@ import {
     Music,
     ReceiptText,
     ShieldCheck,
+    Store,
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -69,10 +70,16 @@ const mainNavItems: ExtendedNavItem[] = [
         permission: 'expenses.view',
     },
     {
-        title: 'Schedules',
+        title: 'Schedules & Checklist',
         href: '/schedules',
         icon: Calendar,
         permission: 'schedules.manage',
+    },
+    {
+        title: 'Services & Bookings',
+        href: '/services',
+        icon: Store,
+        permission: 'wedding.manage',
     },
     {
         title: 'Photo Gallery',

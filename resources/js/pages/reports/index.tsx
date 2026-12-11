@@ -1,15 +1,26 @@
 import { Head } from '@inertiajs/react';
 import {
+    Activity,
+    CalendarCheck2,
     DollarSign,
     Heart,
+    ListChecks,
     Printer,
     TrendingDown,
     TrendingUp,
 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { CurrencyDisplay, StatCard, StatusBadge } from '@/components/wedding';
-import type { Expense, Gift, Guest, Wedding } from '@/types';
+import type {
+    ActivityLogItem,
+    Expense,
+    Gift,
+    Guest,
+    ServiceBooking,
+    Wedding,
+} from '@/types';
 
 interface ReportsIndexProps {
     wedding: Wedding;
@@ -26,6 +37,12 @@ interface ReportsIndexProps {
         gifts_khr: number;
         expenses_usd: number;
         expenses_khr: number;
+        paid_usd: number;
+        paid_khr: number;
+        unpaid_usd: number;
+        unpaid_khr: number;
+        budget_usd: number;
+        budget_khr: number;
         net_usd: number;
         net_khr: number;
     };
@@ -36,6 +53,22 @@ interface ReportsIndexProps {
         currency: 'USD' | 'KHR';
         total: string | number;
     }>;
+    bookings: ServiceBooking[];
+    bookingSummary: {
+        total: number;
+        pending: number;
+        confirmed: number;
+        completed: number;
+        cancelled: number;
+        committed_usd: number;
+        committed_khr: number;
+    };
+    checklistSummary: {
+        total: number;
+        completed: number;
+        pending: number;
+    };
+    activityLogs: ActivityLogItem[];
 }
 
 export default function ReportsIndex({
@@ -46,6 +79,10 @@ export default function ReportsIndex({
     gifts,
     expenses,
     expensesByCategory,
+    bookings,
+    bookingSummary,
+    checklistSummary,
+    activityLogs,
 }: ReportsIndexProps) {
     return (
         <>
@@ -63,8 +100,8 @@ export default function ReportsIndex({
                                 {wedding.groom_name} &amp; {wedding.bride_name}
                             </h1>
                             <p className="text-sm text-muted-foreground">
-                                Official Wedding Master Report &amp; Balance
-                                Sheet · របាយការណ៍សរុប
+                                Official Wedding Master Report, Booking Status
+                                &amp; Usage Log · របាយការណ៍សរុប
                             </p>
                             <div className="mt-0.5 text-xs text-muted-foreground">
                                 Event Date: {wedding.wedding_date} • Location:{' '}
@@ -84,12 +121,12 @@ export default function ReportsIndex({
                     </div>
                 </div>
 
-                {/* Financial Balance Overview Cards */}
+                {/* Financial Balance, Budget & Payment Status Overview */}
                 <section className="space-y-2.5">
                     <h2 className="text-xs font-bold tracking-wider text-muted-foreground uppercase sm:text-sm">
-                        I. Financial Ledger &amp; Currency Balance
+                        I. Financial Ledger, Budget Limits &amp; Payment Status
                     </h2>
-                    <div className="grid gap-3.5 sm:grid-cols-3">
+                    <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
                         <StatCard
                             title="Total Monetary Gifts"
                             subtitle="ចំណងដៃទទួលបានសរុប"
@@ -109,7 +146,17 @@ export default function ReportsIndex({
                             khrAmount={financialSummary.expenses_khr}
                             variant="rose"
                             type="expense"
-                            description={`${expenses.length} budgeted line items`}
+                            description={`${expenses.length} line items · Paid $${financialSummary.paid_usd.toLocaleString()}`}
+                        />
+
+                        <StatCard
+                            title="Remaining Unpaid Bills"
+                            subtitle="ប្រាក់នៅជំពាក់មិនទាន់បង់"
+                            usdAmount={financialSummary.unpaid_usd}
+                            khrAmount={financialSummary.unpaid_khr}
+                            variant="amber"
+                            type="neutral"
+                            description={`Planned Budget: $${financialSummary.budget_usd.toLocaleString()} USD`}
                         />
 
                         <StatCard
@@ -120,15 +167,141 @@ export default function ReportsIndex({
                             khrAmount={financialSummary.net_khr}
                             variant="blue"
                             type="neutral"
-                            description="Net financial result after expenses"
+                            description="Gifts minus recorded expenses"
                         />
                     </div>
+                </section>
+
+                {/* Service Bookings Status & Checklist Summary */}
+                <section className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="flex items-center gap-2 text-xs font-bold tracking-wider text-muted-foreground uppercase sm:text-sm">
+                            <CalendarCheck2 className="size-4 text-rose-500" />
+                            II. Service Bookings Status &amp; Checklist Progress
+                        </h2>
+                        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+                            <ListChecks className="size-4 text-emerald-600" />
+                            Checklist Completed: {checklistSummary.completed}/
+                            {checklistSummary.total}
+                        </div>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-4">
+                        <div className="rounded-2xl border border-border/80 bg-card p-3.5 text-center shadow-2xs">
+                            <div className="text-xs font-semibold text-muted-foreground">
+                                Total Bookings
+                            </div>
+                            <div className="mt-1 font-mono text-2xl font-extrabold tabular-nums">
+                                {bookingSummary.total}
+                            </div>
+                        </div>
+                        <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-3.5 text-center shadow-2xs dark:border-emerald-900/60 dark:bg-emerald-950/20">
+                            <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                                Confirmed / Completed
+                            </div>
+                            <div className="mt-1 font-mono text-2xl font-extrabold text-emerald-700 tabular-nums dark:text-emerald-300">
+                                {bookingSummary.confirmed +
+                                    bookingSummary.completed}
+                            </div>
+                        </div>
+                        <div className="rounded-2xl border border-amber-200/80 bg-amber-50/40 p-3.5 text-center shadow-2xs dark:border-amber-900/60 dark:bg-amber-950/20">
+                            <div className="text-xs font-semibold text-amber-700 dark:text-amber-300">
+                                Pending Review
+                            </div>
+                            <div className="mt-1 font-mono text-2xl font-extrabold text-amber-700 tabular-nums dark:text-amber-300">
+                                {bookingSummary.pending}
+                            </div>
+                        </div>
+                        <div className="rounded-2xl border border-rose-200/80 bg-rose-50/40 p-3.5 text-center shadow-2xs dark:border-rose-900/60 dark:bg-rose-950/20">
+                            <div className="text-xs font-semibold text-rose-700 dark:text-rose-300">
+                                Cancelled
+                            </div>
+                            <div className="mt-1 font-mono text-2xl font-extrabold text-rose-700 tabular-nums dark:text-rose-300">
+                                {bookingSummary.cancelled}
+                            </div>
+                        </div>
+                    </div>
+
+                    <Card className="gap-0 overflow-hidden rounded-2xl border-border/80 py-0 shadow-xs">
+                        <CardContent className="overflow-x-auto p-0">
+                            <table className="w-full text-left text-sm">
+                                <thead className="border-b border-border/60 bg-muted/35 text-xs font-bold tracking-wider text-muted-foreground uppercase">
+                                    <tr>
+                                        <th className="px-4 py-3 sm:px-5">
+                                            Service Package
+                                        </th>
+                                        <th className="px-4 py-3">Provider</th>
+                                        <th className="px-4 py-3">
+                                            Booking Date
+                                        </th>
+                                        <th className="px-4 py-3">
+                                            Agreed Price
+                                        </th>
+                                        <th className="px-4 py-3 text-right sm:px-5">
+                                            Status
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border/60">
+                                    {bookings.length === 0 ? (
+                                        <tr>
+                                            <td
+                                                colSpan={5}
+                                                className="px-4 py-6 text-center text-sm text-muted-foreground"
+                                            >
+                                                No service bookings recorded
+                                                yet.
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        bookings.map((booking) => (
+                                            <tr
+                                                key={booking.id}
+                                                className="transition-colors hover:bg-muted/35"
+                                            >
+                                                <td className="px-4 py-3 font-semibold sm:px-5">
+                                                    {booking.service_package
+                                                        ?.name || 'Service'}
+                                                </td>
+                                                <td className="px-4 py-3 text-xs text-muted-foreground sm:text-sm">
+                                                    {booking.service_package
+                                                        ?.provider_name || '—'}
+                                                </td>
+                                                <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
+                                                    {booking.booking_date}
+                                                </td>
+                                                <td className="px-4 py-3">
+                                                    {Number(
+                                                        booking.agreed_price_usd,
+                                                    ) > 0 && (
+                                                        <CurrencyDisplay
+                                                            amount={Number(
+                                                                booking.agreed_price_usd,
+                                                            )}
+                                                            currency="USD"
+                                                            size="sm"
+                                                            className="font-semibold tabular-nums"
+                                                        />
+                                                    )}
+                                                </td>
+                                                <td className="px-4 py-3 text-right sm:px-5">
+                                                    <StatusBadge
+                                                        status={booking.status}
+                                                    />
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
+                        </CardContent>
+                    </Card>
                 </section>
 
                 {/* Expenses by Category Breakdown */}
                 <section className="space-y-2.5">
                     <h2 className="text-xs font-bold tracking-wider text-muted-foreground uppercase sm:text-sm">
-                        II. Expenses Grouped by Category
+                        III. Expenses Grouped by Category
                     </h2>
                     <Card className="gap-0 overflow-hidden rounded-2xl border-border/80 py-0 shadow-xs">
                         <CardContent className="overflow-x-auto p-0">
@@ -177,7 +350,7 @@ export default function ReportsIndex({
                 {/* Guest Attendance Breakdown */}
                 <section className="space-y-3">
                     <h2 className="text-xs font-bold tracking-wider text-muted-foreground uppercase sm:text-sm">
-                        III. Guest Attendance &amp; Seating Roster
+                        IV. Guest Attendance &amp; Seating Roster
                     </h2>
                     <div className="grid gap-3 sm:grid-cols-4">
                         <div className="rounded-2xl border border-border/80 bg-card p-3.5 text-center shadow-2xs">
@@ -261,6 +434,80 @@ export default function ReportsIndex({
                                             </td>
                                         </tr>
                                     ))}
+                                </tbody>
+                            </table>
+                        </CardContent>
+                    </Card>
+                </section>
+
+                {/* System Usage & Activity Logs */}
+                <section className="space-y-2.5">
+                    <h2 className="flex items-center gap-2 text-xs font-bold tracking-wider text-muted-foreground uppercase sm:text-sm">
+                        <Activity className="size-4 text-rose-500" />
+                        V. System Usage &amp; Recent Activity Logs ·
+                        សកម្មភាពប្រើប្រាស់
+                    </h2>
+                    <Card className="gap-0 overflow-hidden rounded-2xl border-border/80 py-0 shadow-xs">
+                        <CardContent className="overflow-x-auto p-0">
+                            <table className="w-full text-left text-sm">
+                                <thead className="border-b border-border/60 bg-muted/35 text-xs font-bold tracking-wider text-muted-foreground uppercase">
+                                    <tr>
+                                        <th className="px-4 py-3 sm:px-5">
+                                            Module
+                                        </th>
+                                        <th className="px-4 py-3">Action</th>
+                                        <th className="px-4 py-3">
+                                            Activity Description
+                                        </th>
+                                        <th className="px-4 py-3">
+                                            Staff User
+                                        </th>
+                                        <th className="px-4 py-3 text-right sm:px-5">
+                                            Recorded At
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border/60">
+                                    {activityLogs.length === 0 ? (
+                                        <tr>
+                                            <td
+                                                colSpan={5}
+                                                className="px-4 py-6 text-center text-sm text-muted-foreground"
+                                            >
+                                                No activity logs recorded yet.
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        activityLogs.map((log) => (
+                                            <tr
+                                                key={log.id}
+                                                className="transition-colors hover:bg-muted/35"
+                                            >
+                                                <td className="px-4 py-3 sm:px-5">
+                                                    <Badge
+                                                        variant="secondary"
+                                                        className="rounded-full text-xs font-semibold"
+                                                    >
+                                                        {log.module}
+                                                    </Badge>
+                                                </td>
+                                                <td className="px-4 py-3 font-mono text-xs font-semibold text-foreground uppercase">
+                                                    {log.action}
+                                                </td>
+                                                <td className="px-4 py-3 text-xs sm:text-sm">
+                                                    {log.description}
+                                                </td>
+                                                <td className="px-4 py-3 text-xs text-muted-foreground">
+                                                    {log.user?.name || 'System'}
+                                                </td>
+                                                <td className="px-4 py-3 text-right font-mono text-xs text-muted-foreground sm:px-5">
+                                                    {new Date(
+                                                        log.created_at,
+                                                    ).toLocaleString()}
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
                                 </tbody>
                             </table>
                         </CardContent>
